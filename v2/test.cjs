@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const mod={}
-new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,cast,basicV,reflectV,rankV,tickV,reachV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
+new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,cast,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
 const seats=Array.from({length:6},(_,i)=>({name:'p'+i,team:i%2,seen:Date.now()}))
 function trial(id){
  const g=mod.exports(seats)
@@ -83,3 +83,41 @@ console.log('V2 combat checks passed')
  run(1);assert(a.m.some(o=>o.echoes?.length))
 }
 console.log('Alpha 2 hero checks passed')
+{
+ const {b,h,cast}=trial(11)
+ cast(0);assert(b.hp<10000);assert.equal(h.x,705)
+}
+{
+ const {a,b,h,fire,cast}=trial(12)
+ b.hp=1;a.m[1].left=false;fire();assert.equal(h.kill,1);assert.equal(h.x,a.m[1].x-24)
+ cast(1);assert(h.v2.hidden>0)
+}
+for(const grade of [0,1,2,3]){
+ const {b,h,g,fire,cast}=trial(13)
+ b.g=grade;b.hp=5000;cast(3);assert.equal(g.thresholdV(h),.55)
+ fire();assert.equal(b.hp<=0,grade===0)
+}
+{
+ const {a,h,b,fire,cast,g}=trial(14)
+ const mp=h.mp;cast(2);assert.equal(h.mp,mp)
+ cast(3);b.hp=1;fire()
+ assert.equal(a.m.filter(o=>o.hp>0&&o.toxV).length,4)
+ const z=a.m.find(o=>o.hp>0&&o.toxV);cast(2);assert(z.hp<10000&&!z.toxV)
+ JSON.stringify(g.snapshot(seats[0],0))
+}
+{
+ const {a,h,cast,run,g,fire}=trial(15)
+ h.kill=11;a.m[0].hp=1;fire();assert.equal(h.v2.army.length,1)
+ cast(0);cast(1);assert.equal(h.v2.army.filter(o=>o.bow).length,2)
+ cast(3);assert.equal(h.v2.army.length,10);run(400);assert.equal(h.v2.army.length,5)
+ h.hp=0;g.fall33(a,h);assert(!h.v2.army)
+}
+{
+ const {b,h,cast,run,g}=trial(17)
+ cast(1);assert.equal(h.cd[1],0)
+ cast(0);h.v2.wolf.x=410;cast(1);assert.equal(h.x,410)
+ cast(2);run(30);assert(b.x<450)
+ cast(3);assert.equal(g.skillV(h,0).name,'송곳니')
+ run(460);assert.equal(g.skillV(h,0).name,'불늑대')
+}
+console.log('Alpha 3 hero checks passed')
