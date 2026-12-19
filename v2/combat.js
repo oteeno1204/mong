@@ -1,5 +1,12 @@
 // Shared simulation. Never put actor references in a hero's replicated state.
 const kitsV2={
+ 11:['기마창','충돌','달려서 적과 충돌할수록 강해짐','돌진|dash|전방의 적을 꿰뚫고 돌파','가속|self|6초간 이동 속도 상승','강철마갑|self|충돌 강화와 이동 중 피해 감소','무쌍질주|self|10초간 적을 밀어내며 질주'],
+ 12:['암습','살의','처치 후 다음 적 뒤로 이동','그림자습격|blink|적 뒤로 이동해 치명타','은신|self|3초간 적의 추적 해제','죽음의표식|shot|표식이 걸린 적 처치 시 마나 회복','죽음의춤|self|7초간 자동 추적 암살'],
+ 13:['단두검','처형','약한 일반 몬스터를 즉시 처형','심판|shot|최대 체력 비례 피해','족쇄|shot|체력 높은 적을 묶고 약화','숙련된 집행|self|처형 기준 강화와 약자 즉결','최후의심판|self|8초간 처형 기준 55%'],
+ 14:['독침','전염','중독된 적 사망 시 독 전달','맹독주입|shot|집중 독 3중첩 주입','잠복독|self|지속시간과 최대 중첩 증가','독성폭발|self|남은 독 피해 즉시 정산','역병|self|10초간 사망 시 4명에게 전염'],
+ 15:['지휘봉','징집','12마리 처치마다 병사 추가','검사 소환|self|근접 병사 둘 소환','궁수 소환|self|원거리 궁수 둘 소환','총공격|self|8초간 모든 병사 공격 가속','왕의군대|self|현재 군단을 10초간 복제'],
+ 17:['야수의창','유대','늑대와 가까우면 함께 가속','불늑대|self|동료 소환 또는 곁으로 호출','위치교환|self|늑대와 즉시 자리 교환','물어오기|shot|늑대가 적을 물어 내 앞으로','야수합체|self|12초간 변신하고 기술 교체'],
+
  1:['쌍검','잔상','평타 6회마다 분신 생성','그림자분신|self|12초 동안 함께 싸우는 분신','자리바꾸기|blast|분신과 위치 교환 후 회복','동기화|self|6초간 분신이 내 공격 복제','천영난무|self|분신 8명이 각자 적을 추적'],
  2:['쾌검','납도','달려서 검기 충전 후 발도','발도|dash|검기를 모두 써서 직선 돌파','보법|dash|순간이동하며 검기 보충','정신집중|self|6초간 이동 충전량 3배','무한발도|self|7초간 검기 소모 없이 연속 발도'],
  6:['마력탄','대마법','마나를 쓸수록 다음 마법 강화','화염구|blast|지정 지점에 폭발과 화상','마력집중|self|3초간 멈춰서 마나 회복','영창단축|self|다음 공격 마법 즉시 발동','메테오|meteor|2.5초 영창 후 운석 낙하'],
@@ -125,11 +132,17 @@ function basicV(h,a,m,v){
  case 10:{strike(m);const b=nearest(h,a.h.filter(o=>o!==h&&!o.dead&&o.hp<o.H))||h;healV(h,a,b,v*(s.bless>t?.85:.24));break}
  case 11:pierceV(a,h,h,m,104,14,v,3);break
  case 12:strike(m,(m.x-h.x)*(m.left?-1:1)>0?2:1);break
- case 13:{const b=weakest();if(!b.g&&b.hp<=.15*b.H)dealV(a,h,h,b,b.hp*5);else strike(b,1.35);break}
- case 14: m.owner=h;m.burn=t+5;m.poison54=2;strike(m,.88);break
- case 15:for(const o of h.pets53||[])if(!o.fixed)o.command=t+.5; m.focusV=t+1;strike(m,.8);break
+ case 13:{
+  const b=near(h,reachV(h)).sort((x,y)=>x.hp/x.H-y.hp/y.H)[0]||m
+  strike(b,1.35);finishV(h,a,b);break}
+ case 14:poisonV(h,m,1);strike(m,.88);break
+ case 15:for(const b of a.m)if(b.focusV)b.focusV=0
+  m.focusV=t+1.3;strike(m,.8);break
  case 16:if(s.dragon)s.dragon.at-=.13;strike(m,s.dragon?.53:1);break
- case 17:strike(m,(h.pets53||[]).some(o=>d(o,m)<40)?1.9:1);break
+ case 17:
+  if(s.fused>t){rate(1.85);strike(m,2.1)}
+  else{if(s.wolf&&d(h,s.wolf)<95)rate(1.4);strike(m,s.wolf&&d(m,s.wolf)<40?1.9:1)}
+  break
  case 18:rate(2-h.hp/h.H);strike(m,2-h.hp/h.H);break
  case 19:{const damage=Math.min(m.hp,v+h.H*.024);dealV(a,h,h,m,v+h.H*.024);h.hp=Math.min(h.H,h.hp+.1*damage);break}
  case 20:for(const b of near(m,reachV(h)*.7))strike(b,1.1);break
@@ -154,6 +167,7 @@ function castV(h,a,k,m,v){
  const s=stateV(h),id=h.id,amp=1+.08*(h.lv[k]-1)
  if(!kitsV2[id])return cast54(h,a,k,m,v)
  effect(a,h,110,cols[k],m,k)
+ if([11,12,13,14,15,17].includes(id))return thirdCastV(h,a,k,m,v,amp)
  if([1,2,6,7,8,10].includes(id))return secondCastV(h,a,k,m,v,amp)
  switch(id){
  case 0:
@@ -180,6 +194,7 @@ function tickV(h,a,dt){
  if(h.dead)return
  const s=stateV(h)
  secondTickV(h,a,s,dt)
+ thirdTickV(h,a,s,dt)
  if(d(s,h)>.05){s.still=t;s.x=h.x;s.y=h.y}
  if(s.shots.length)flyV(h,a,s,dt)
  if(h.id===24)s.heat=Math.max(0,s.heat-dt*11)
@@ -242,6 +257,12 @@ function shareV(h,a,n){
 }
 function allowV(h,a,k){
  const s=h.v2||{}
+ if(h.id===14&&k===2)return a.m.some(b=>b.hp>0&&b.toxV?.end>t)
+ if(h.id===15){
+  const n=s.army?.filter(o=>!o.end).length||0
+  return k<2?n<12:n>0
+ }
+ if(h.id===17&&k&&!(s.fused>t)&&!s.wolf)return false
  if(h.id===1&&k===1)return s.copies?.some(o=>o.end>t)
  if(h.id===6&&s.spell&&k!==2)return false
  if(h.id===7&&k===2)return a.m.some(b=>b.hp>0&&b.iceV>t)
@@ -350,4 +371,175 @@ function blockV(m,oldX,oldY,wall){
  const axis=wall.vertical?'x':'y',other=wall.vertical?'y':'x'
  if(Math.abs(m[other]-wall[other])>88||Math.abs(m[axis]-wall[axis])>11)return
  m[axis]=cap(wall[axis]+((wall.vertical?oldX:oldY)<wall[axis]?-11:11),wall.vertical?36:103,wall.vertical?1164:514)
+}
+
+// Alpha 3: keep all persistent actor state serializable for the room server.
+const beastV=[
+ {name:'송곳니',type:'blink',desc:'적에게 뛰어들어 체력 흡수'},
+ {name:'야수질주',type:'dash',desc:'전방을 가르며 돌파'},
+ {name:'포효',type:'ring',desc:'주변 적을 밀치고 기절'},
+ book53[17][3]
+]
+function skillV(h,k){return h.id===17&&h.v2?.fused>t?beastV[k]:book53[h.id][k]}
+function thresholdV(h){const s=stateV(h);return s.verdict>t?.55:.15+Math.min(.20,(h.lv[2]||0)*.04)}
+function finishV(h,a,b){
+ if(b.hp>0&&!b.g&&b.hp<=b.H*thresholdV(h))dealV(a,h,h,b,b.hp*5)
+}
+function behindV(h,b){
+ trace53(h,h,b);h.x=cap(b.x+(b.left?1:-1)*24,36,1164);h.y=b.y;h.goal=null;h.flip=h.x>b.x
+}
+function recruitV(h,bow,power,life=0){
+ const list=stateV(h).army??=[]
+ if(list.filter(o=>!!o.end===!!life).length>=12)return
+ const ang=list.length*2.4
+ list.push({bow,power,end:life?t+life:0,at:t+.15,x:cap(h.x+34*Math.cos(ang),36,1164),y:cap(h.y+34*Math.sin(ang),103,514)})
+}
+function poisonV(h,b,n,depth=2){
+ const long=stateV(h).venom>t
+ b.toxV={depth,count:Math.min(long?7:4,n+(b.toxV?.end>t?b.toxV.count:0)),end:t+(long?8:5),at:t+.5}
+}
+function spreadV(a,h,m){
+ const q=m.toxV
+ if(!q||q.depth<=0||q.end<t)return
+ const candidates=a.m.filter(b=>b.hp>0&&!(b.toxV?.end>t)&&d(b,m)<155)
+ candidates.sort((x,y)=>d(m,x)-d(m,y))
+ for(const b of candidates.slice(0,stateV(h).plague>t?4:1)){
+  trace53(h,m,b,'toxin');poisonV(h,b,Math.min(3,q.count),q.depth-1)
+ }
+}
+function slainV(a,h,m){
+ if(!h.dead){
+  if(h.id===12){
+   if(m.markV>t)h.mp=Math.min(h.M,h.mp+45)
+   const b=nearest(h,a.m)
+   if(b&&d(b,h)<205)behindV(h,b)
+  }
+  if(h.id===15&&(h.kill+1)%12===0)recruitV(h,false,.42)
+ }
+ if(m.toxV){
+  const owner=a.h.find(z=>z.id===14&&!z.dead)
+  if(owner)spreadV(a,owner,m)
+ }
+}
+function rideV(h,a,s,dist,charged){
+ if(dist<.01){s.miles=0;return}
+ s.miles=Math.min(320,(s.miles||0)+dist)
+ const power=(.68+s.miles/240)*(s.plate>t?1.6:1)*(charged?2:1)
+ for(const b of a.m){
+  if(b.hp<=0||b.struckV>t||(!between54(b,s,h,33)&&d(b,h)>33))continue
+  b.struckV=t+.6
+  dealV(a,h,h,b,h.atk*power)
+  if(s.rush>t)move(b,b.x-h.x,b.y-h.y,70)
+ }
+}
+function dashV(h,m,length){
+ const D=d(h,m)
+ const dx=D?(m.x-h.x)/D:h.flip?-1:1,dy=D?(m.y-h.y)/D:0
+ move(h,dx*length,dy*length,length)
+}
+function thirdCastV(h,a,k,m,v,amp){
+ const s=stateV(h)
+ switch(h.id){
+ case 11:
+  if(!k){
+   s.x=h.x;s.y=h.y;dashV(h,m,205);h.goal=null
+   rideV(h,a,s,d(s,h),true);trace53(h,s,h);s.x=h.x;s.y=h.y
+  }
+  if(k===1){s.accelStart=t;s.boost=t+6*amp}
+  if(k===2)s.plate=t+7*amp
+  if(k===3)s.rush=t+10*amp
+  break
+ case 12:
+  if(!k){behindV(h,m);dealV(a,h,h,m,5*v)}
+  if(k===1)s.hidden=t+3*amp
+  if(k===2){m.markV=t+7;m.weak=t+7;dealV(a,h,h,m,v*2.5)}
+  if(k===3){s.dance=t+7;s.nextDance=t;s.blade=v}
+  break
+ case 13:
+  if(!k){dealV(a,h,h,m,2*v+Math.min(v*4,m.H*.3));finishV(h,a,m)}
+  if(k===1){m.lock=t+(m.g===3?.6:3*amp);m.weak=t+5*amp;dealV(a,h,h,m,v*1.8);finishV(h,a,m)}
+  if(k===2)for(const b of a.m)if(d(h,b)<175)finishV(h,a,b)
+  if(k===3)s.verdict=t+8
+  break
+ case 14:
+  if(!k){poisonV(h,m,3);dealV(a,h,h,m,2*v,'toxin')}
+  if(k===1){s.venom=t+10*amp;for(const b of a.m)if(b.toxV?.end>t)b.toxV.end=Math.max(t+8,b.toxV.end)}
+  if(k===2){
+   const doses=a.m.filter(b=>b.hp>0&&b.toxV?.end>t)
+   for(const b of doses){
+    const q=b.toxV
+    dealV(a,h,h,b,v*.34*q.count*(q.end-t),'toxin')
+    delete b.toxV
+   }
+  }
+  if(k===3)s.plague=t+10*amp
+  break
+ case 15:
+  if(k<2)for(let i=0;i<2;i++)recruitV(h,k===1,(k?.36:.49)*amp)
+  if(k===2)s.orders=t+8*amp
+  if(k===3)for(const o of s.army.filter(z=>!z.end))recruitV(h,o.bow,o.power,10*amp)
+  break
+ case 17:
+  if(s.fused>t){
+   if(!k){behindV(h,m);const before=m.hp;dealV(a,h,h,m,v*5,'wolf');h.hp=Math.min(h.H,h.hp+(before-Math.max(0,m.hp))*.25)}
+   if(k===1){pierceV(a,h,h,m,158,36,4*v);dashV(h,m,158);h.goal=null}
+   if(k===2)for(const b of a.m)if(b.hp>0&&d(h,b)<110){move(b,b.x-h.x,b.y-h.y,68);b.lock=t+(b.g===3?.4:2);dealV(a,h,h,b,v*3)}
+   return
+  }
+  if(!k)s.wolf={x:h.x,y:h.y,at:t,power:amp}
+  if(k===1){
+   const o=s.wolf,x=h.x,y=h.y;trace53(h,h,o,'wolf');h.x=o.x;h.y=o.y;o.x=x;o.y=y;h.goal=null
+  }
+  if(k===2){for(const b of a.m)b.fetchV=0;m.fetchV=t+3;s.fetchPower=v}
+  if(k===3){s.fused=t+12*amp;for(let i=0;i<3;i++)h.cd[i]=t;for(const b of a.m)b.fetchV=0}
+ }
+}
+function thirdTickV(h,a,s,dt){
+ if(h.id===11){const dist=d(h,s);if(dist/dt>120)rideV(h,a,s,dist,dist>dt*205);else s.miles=0}
+ if(h.id===12&&s.dance>t&&s.nextDance<=t){
+  const b=nearest(h,a.m)
+  if(b&&d(h,b)<250){behindV(h,b);dealV(a,h,h,b,s.blade*2.15);s.nextDance=t+.27}
+ }
+ if(h.id===14)for(const b of a.m){
+  const q=b.toxV
+  if(!q||b.hp<=0)continue
+  if(q.end<t){delete b.toxV;continue}
+  if(q.at<=t){q.at=t+.5;dealV(a,h,h,b,h.atk*.17*q.count,'toxin')}
+ }
+ if(s.army){
+  s.army=s.army.filter(o=>!o.end||o.end>t)
+  const focus=a.m.find(b=>b.hp>0&&b.focusV>t)
+  for(let i=0;i<s.army.length;i++){
+   const o=s.army[i]
+   for(let j=0;j<i;j++){
+    const mate=s.army[j],gap=d(o,mate)
+    if(gap<20)move(o,o.x-mate.x||.01,o.y-mate.y||.01,Math.min(20-gap,dt*80))
+   }
+   const b=focus||nearest(o,a.m)
+   if(!b||d(b,h)>360){move(o,h.x-o.x,h.y-o.y,dt*175);continue}
+   o.flip=b.x<o.x
+   if(d(o,b)>(o.bow?165:35))move(o,b.x-o.x,b.y-o.y,dt*178)
+   else if(o.at<=t){o.at=t+(s.orders>t?.48:.93);dealV(a,h,o,b,h.atk*o.power,o.bow?'star':'hit')}
+  }
+ }
+ if(s.wolf){
+  const o=s.wolf
+  if(s.fused>t){o.x=h.x;o.y=h.y;return}
+  const b=a.m.find(z=>z.hp>0&&z.fetchV>t)||nearest(o,a.m)
+  if(!b||d(b,h)>365){move(o,h.x-o.x,h.y-o.y,dt*245);return}
+  o.flip=b.x<o.x
+  if(d(o,b)>28)move(o,b.x-o.x,b.y-o.y,dt*276)
+  else if(b.fetchV>t){
+   b.fetchV=0
+   if(b.g!==3){move(b,h.x-b.x,h.y-b.y,Math.max(0,d(b,h)-28));o.x=b.x;o.y=b.y}
+   dealV(a,h,o,b,s.fetchPower*3.3,'wolf')
+  }else if(o.at<=t){
+   o.at=t+(d(h,o)<95?.42:.64);o.bite=t;dealV(a,h,o,b,h.atk*o.power,'wolf')
+  }
+ }
+}
+function rideSpeedV(h){
+ const s=h.v2
+ if(h.id!==11||!s)return 1
+ return s.rush>t?2.25:s.boost>t?1.2+Math.min(.7,(t-s.accelStart)*.27):1
 }
