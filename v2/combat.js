@@ -1,5 +1,12 @@
 // Shared simulation. Never put actor references in a hero's replicated state.
 const kitsV2={
+ 24:['기관총','예열','멈춰서 연사하고 과열 전에 냉각','냉각|self|열과 과열 대기시간 제거','철갑탄|self|7초간 관통탄으로 변경','거치대|self|6초간 고정 사격 · 다시 눌러 해제','무한탄창|self|10초간 과열 없이 최대 연사'],
+ 25:['점착탄','불안정화약','최대 5초 숙성 후 직접 기폭','기폭|self|부착한 폭탄을 모두 터뜨림','시한폭탄|shot|3초 뒤 자동 폭발하는 대형 폭탄','화약전달|self|10초간 처치된 적의 폭탄 이전','연쇄폭발|self|10초간 폭발에 맞은 적에게 추가 폭탄'],
+ 26:['렌치','기술개발','같은 포탑에 다시 설치해 강화','기관포탑|blast|자동 사격 · 같은 위치 강화 500G부터','미사일포탑|blast|추적 포격 · 같은 위치 강화 500G부터','회수|blast|포탑 회수 후 같은 종류로 재배치','전력과부하|self|10초간 포탑 사격 속도 3배'],
+ 27:['연속권','콤보','2초 안에 이어 때려 최대 100콤보','돌진권|blink|접근하면서 콤보 연결','연타|shot|한 적을 빠르게 8번 공격','호흡조절|self|10초간 콤보 유지 시간을 5초로','백열권|self|콤보를 써서 최대 100번 연속 공격'],
+ 28:['기탄','기축적','1번을 누르고 충전한 뒤 놓기','기공파|line|최대 2초 충전 · 사거리와 위력 증가','명상|self|기 5칸 즉시 회복','기폭주|self|8초간 이동하면서 충전 가능','원기옥|blast|모은 기를 모두 소모해 대형 구체 발사'],
+ 29:['강타','충돌피해','잡은 적을 조준해 던지거나 회전','잡기|shot|근처 일반 적을 최대 8초간 들어 올림','던지기|line|붙잡은 적을 던져 다른 적과 충돌','자이언트스윙|self|잡은 적을 3초간 휘두르며 이동','인간볼링|line|거대 적까지 집어 던져 연쇄 충돌'],
+
  18:['난도질','광기','체력이 낮을수록 빠르고 강해짐','피의대가|self|현재 체력 25%로 8초간 공격 강화','광폭화|self|6초간 이동과 공격 가속','생존본능|self|12초 안에 치명상 한 번 방지','불사|self|6초간 체력 1 아래로 내려가지 않음'],
  19:['흡혈도끼','혈액변환','최대 체력에 비례해 공격 강화','피의갈증|self|6초간 흡혈량 대폭 증가','생명강탈|shot|공격 후 10초간 최대 체력 흡수','혈액저장|self|10초간 초과 흡혈을 보호막으로','혈의여왕|self|12초간 최대 체력과 흡혈 강화'],
  20:['거대망치','성장','20마리마다 몸집과 사거리 증가','밟기|ring|몸집에 따라 발밑을 강타','포식|shot|일반 적을 삼켜 성장 5 추가','거인의피부|self|8초간 몸집에 비례해 방어 강화','초거대화|self|10초간 이동하며 적을 밟음'],
@@ -40,6 +47,7 @@ function reachV(h){
  const s=stateV(h)
  if(h.id===0)return 85*(1+.12*Math.floor(h.l/5))*(s.great>t?1.65:1)
  if(h.id===4)return s.post>t&&t-s.still>.45?390:280
+ if(h.id===24&&s.mount>t)return 340
  if(h.id===20)return 72*sizeV(h)
  return [67,214,190][h.i]
 }
@@ -151,12 +159,7 @@ function basicV(h,a,m,v){
   else{if(s.wolf&&d(h,s.wolf)<95)rate(1.4);strike(m,s.wolf&&d(m,s.wolf)<40?1.9:1)}
   break
  case 18:case 19:case 20:case 21:case 22:case 23:fourthBasicV(h,a,m,v);break
- case 24:if(s.over>t){h.aa=s.over;break}rate(Math.min(5,2+(t-s.still)*.65));strike(m,.49);s.heat+=10;if(s.heat>=100){s.over=t+1.35;s.heat=0}break
- case 25:(m.echoes??=[]).push({at:t+1.25,h,v:v*1.8});trace53(h,h,m,'wolf');break
- case 26:strike(m,1.2);for(const o of h.pets53||[])if(o.fixed&&d(h,o)<100)o.at-=.45;break
- case 27:rate(2);s.combo=s.last>t-2?Math.min(25,s.combo+1):1;s.last=t;strike(m,.6+s.combo*.027);break
- case 28:s.ki=Math.min(10,(s.ki||0)+1);strike(m,1.1);break
- case 29:move(m,m.x-h.x,m.y-h.y,38);strike(m);for(const b of near(m,26))if(b!==m)strike(b,.8);break
+ case 24:case 25:case 26:case 27:case 28:case 29:fifthBasicV(h,a,m,v);break
  case 30:if(Math.random()<.22){pet53(h,'star',0,v*.55,1,5);Object.assign(h.pets53.at(-1),{fixed:115,x:m.x,y:m.y})}strike(m);break
  case 31:rate(h.drain>t?2:1);strike(m,h.drain>t?.85:1.33);break
  case 32:move(m,h.x-m.x,h.y-m.y,36);strike(m);break
@@ -169,6 +172,7 @@ function castV(h,a,k,m,v){
  const s=stateV(h),id=h.id,amp=1+.08*(h.lv[k]-1)
  if(!kitsV2[id])return cast54(h,a,k,m,v)
  effect(a,h,110,cols[k],m,k)
+ if(id>=24&&id<=29)return fifthCastV(h,a,k,m,v,amp)
  if(id>=18&&id<=23)return fourthCastV(h,a,k,m,v,amp)
  if([11,12,13,14,15,17].includes(id))return thirdCastV(h,a,k,m,v,amp)
  if([1,2,6,7,8,10].includes(id))return secondCastV(h,a,k,m,v,amp)
@@ -199,9 +203,10 @@ function tickV(h,a,dt){
  secondTickV(h,a,s,dt)
  thirdTickV(h,a,s,dt)
  if(h.id>=18&&h.id<=23)fourthTickV(h,a,s,dt)
+ if(h.id>=24&&h.id<=29)fifthTickV(h,a,s,dt)
  if(d(s,h)>.05){s.still=t;s.x=h.x;s.y=h.y}
  if(s.shots.length)flyV(h,a,s,dt)
- if(h.id===24)s.heat=Math.max(0,s.heat-dt*11)
+
  const o=s.dragon
  if(!o)return
  const rank=rankV(h),b=nearest(o,a.m)
@@ -261,6 +266,7 @@ function shareV(h,a,n){
 }
 function allowV(h,a,k){
  const s=h.v2||{}
+ if(h.id>=24&&h.id<=29)return fifthReadyV(h,a,k)
  if(h.id>=18&&h.id<=23)return canFourthV(h,a,k)
  if(h.id===14&&k===2)return a.m.some(b=>b.hp>0&&b.toxV?.end>t)
  if(h.id===15){
@@ -274,6 +280,7 @@ function allowV(h,a,k){
  return true
 }
 function costV(h,k){
+ if(h.id===24&&k===2&&h.v2?.mount>t||h.id===26&&k===2)return 0
  if(h.id===23&&k===1)return 0
  if(h.id===6&&k===1||h.id===2&&k===0&&h.v2?.free>t)return 0
  return costTable[h.i][k]*(h.has.has(13)?.8:1)
@@ -386,7 +393,9 @@ const beastV=[
  {name:'포효',type:'ring',desc:'주변 적을 밀치고 기절'},
  book53[17][3]
 ]
-function skillV(h,k){return h.id===17&&h.v2?.fused>t?beastV[k]:book53[h.id][k]}
+function skillV(h,k){
+ if(h.id===24&&k===2&&h.v2?.mount>t)return {name:'거치 해제',type:'self',desc:'다시 이동 가능'}
+ return h.id===17&&h.v2?.fused>t?beastV[k]:book53[h.id][k]}
 function thresholdV(h){const s=stateV(h);return s.verdict>t?.55:.15+Math.min(.20,(h.lv[2]||0)*.04)}
 function finishV(h,a,b){
  if(b.hp>0&&!b.g&&b.hp<=b.H*thresholdV(h))dealV(a,h,h,b,b.hp*5)
@@ -414,6 +423,14 @@ function spreadV(a,h,m){
  }
 }
 function slainV(a,h,m){
+ if(m.bombV?.length){
+  const owner=a.h.find(z=>z.id===25&&!z.dead&&z.v2?.pass>t)
+  if(owner){
+   const b=nearest(m,a.m)
+   if(b&&d(m,b)<225){b.bombV=[...(b.bombV||[]),...m.bombV].slice(-8);trace53(owner,m,b,'wolf')}
+  }
+  m.bombV=[]
+ }
  if(!h.dead){
   if(h.id===12){
    if(m.markV>t)h.mp=Math.min(h.M,h.mp+45)
@@ -728,6 +745,255 @@ function fourthTickV(h,a,s,dt){
   if(pool.length){
    const b=pool[s.volley.length%Math.min(12,pool.length)]
    s.nextSoul=t+.04;dealV(a,h,h,b,s.volley.shift(),'ghost')
+  }
+ }
+}
+
+// Alpha 5. Cooldowns and aim timing use the same simulation clock in both modes.
+function chargingV(h){return h.id===28&&h.v2?.charging!=null&&t-h.v2.charging<5}
+function chargeV(h){return chargingV(h)?cap((t-h.v2.charging)/2,0,1):0}
+function beginChargeV(h){
+ if(h.id===28&&!h.dead&&h.cd[0]<=t&&!chargingV(h)&&h.mp>=costV(h,0))stateV(h).charging=t
+}
+function rootedV(h){
+ const s=h.v2
+ return h.id===24&&s?.mount>t||chargingV(h)&&!(s.flow>t)
+}
+function fifthRangeV(h,k){
+ if(h.id===28&&!k)return 180+280*chargeV(h)
+ if(h.id===29)return [115,360,85,470][k]
+ if(h.id===26)return 255
+ if(h.id===27&&k===1)return 110
+}
+function closestTowerV(s,m){
+ return (s.towers||[]).filter(o=>d(o,m)<38).sort((x,y)=>d(x,m)-d(y,m))[0]
+}
+function aimFifthV(h,a,k,manual){
+ const s=h.v2||{}
+ if(h.id===26&&k<3){
+  // A tap only places a free tower. Dragging onto a tower explicitly buys an upgrade.
+  const auto=k===2?(s.towers||[]).slice().sort((x,y)=>d(x,h)-d(y,h))[0]:
+   [[-65,0],[65,0],[0,-65],[0,65],[-65,-65],[65,65],[-65,65],[65,-65]]
+   .map(([dx,dy])=>point53(h,k,{x:h.x+dx,y:h.y+dy})).find(z=>!closestTowerV(s,z))
+  const o=point53(h,k,manual||auto||h),tower=closestTowerV(s,o)
+  if(k===2)return tower||null
+  if(tower){
+   if(!manual)return null
+   if(tower.kind!==k||tower.level>=3||h.gold<tower.level*500)return null
+   return tower
+  }
+  const count=(s.towers?.length||0)+(s.reserve?.length||0)
+  return count<5||s.reserve?.some(o=>o.kind===k)?o:null
+ }
+ if(h.id===29){
+  const held=a.m.find(b=>b.hp>0&&b.heldV)
+  if(!k)return nearest(manual||h,a.m.filter(b=>b.hp>0&&!b.g&&d(h,b)<=115))
+  if(k===1||k===3){
+   const other=a.m.filter(b=>b!==held&&b.hp>0)
+   const point=manual&&manual!==held?manual:nearest(h,other)
+   return point||{x:h.x+(h.flip?-1:1)*100,y:h.y}
+  }
+ }
+}
+function fifthReadyV(h,a,k){
+ const s=h.v2||{}
+ if(h.id===25&&!k)return a.m.some(b=>b.hp>0&&b.bombV?.length)
+ if(h.id===26&&k===3)return !!s.towers?.length
+ if(h.id===27&&k===3)return s.combo>0&&a.m.some(b=>b.hp>0&&d(b,h)<185)
+ if(h.id===28&&k===3)return s.ki>0
+ if(h.id===29){
+  const held=a.m.some(b=>b.hp>0&&b.heldV)
+  if(!k)return !held
+  if(k===3)return held||a.m.some(b=>b.hp>0&&b.g!==3&&d(h,b)<175)
+  return held
+ }
+ return true
+}
+function attachV(b,v,delay=0,child=false){
+ const list=b.bombV??=[]
+ if(list.length>=8)list.shift()
+ list.push({v,born:t,at:delay?t+delay:0,child})
+}
+function popV(a,h,b,bombs){
+ if(!bombs.length)return
+ const s=stateV(h)
+ const value=bombs.reduce((sum,o)=>sum+o.v*(1+.24*Math.min(5,t-o.born)),0)
+ trace53(h,b,b,'pop')
+ for(const z of a.m)if(z.hp>0&&d(z,b)<(bombs.some(o=>o.at&&!o.child)?95:68)){
+  dealV(a,h,b,z,value*(z===b?1:.6),'wolf')
+  if(z.hp>0&&s.chain>t&&bombs.some(o=>!o.child)&&!z.bombV?.some(o=>o.child))attachV(z,h.atk*1.3,.6,true)
+ }
+}
+function comboV(s,n=1){
+ s.combo=Math.min(100,(s.untilCombo>t?s.combo:0)+n)
+ s.untilCombo=t+(s.breathe>t?5:2)
+}
+function fifthBasicV(h,a,m,v){
+ const s=stateV(h)
+ switch(h.id){
+ case 24:{
+  if(s.over>t){h.aa=s.over;return}
+  const rate=s.infinite>t?5:Math.min(5,2+(t-s.still)*.65)
+  h.aa=t+(h.aa-t)/rate
+  const power=v*.49*(s.mount>t?1.55:1)
+  if(s.armor>t)pierceV(a,h,h,m,reachV(h)+75,15,power*1.15,4)
+  else dealV(a,h,h,m,power)
+  if(!(s.infinite>t)){
+   s.heat=Math.min(100,s.heat+10)
+   if(s.heat>=100){s.over=t+1.6;h.aa=s.over}
+  }
+  break}
+ case 25:attachV(m,v*1.8);trace53(h,h,m,'wolf');break
+ case 26:{
+  const o=closestTowerV(s,h)
+  if(o)o.at-=.35
+  dealV(a,h,h,m,v*1.2);break}
+ case 27:
+  h.aa=t+(h.aa-t)*.5;comboV(s)
+  dealV(a,h,h,m,v*(.65+Math.min(40,s.combo)*.026));break
+ case 28:s.ki=Math.min(10,(s.ki||0)+1);dealV(a,h,h,m,v*1.1,'snow');break
+ case 29:
+  if(m.heldV||m.flightV)return
+  if(m.g!==3)move(m,m.x-h.x,m.y-h.y,38)
+  dealV(a,h,h,m,v)
+  for(const b of a.m)if(b!==m&&b.hp>0&&d(b,m)<26)dealV(a,h,m,b,v*.8)
+  break
+ }
+}
+function fifthCastV(h,a,k,m,v,amp){
+ const s=stateV(h)
+ switch(h.id){
+ case 24:
+  if(!k||k===3){s.heat=0;s.over=0;h.aa=t}
+  if(k===1)s.armor=t+7*amp
+  if(k===2){
+   if(s.mount>t){s.mount=0;h.cd[2]=t+8;h.lastCD[2]=8}
+   else{s.mount=t+6*amp;h.goal=null;h.cd[2]=t+.35;h.lastCD[2]=.35}
+  }
+  if(k===3)s.infinite=t+10*amp
+  break
+ case 25:
+  if(!k){
+   const targets=a.m.filter(b=>b.hp>0&&b.bombV?.length).map(b=>[b,b.bombV.splice(0)])
+   for(const [b,list] of targets)popV(a,h,b,list.map(o=>({...o,v:o.v*amp})))
+  }
+  if(k===1)attachV(m,v*3.6,3)
+  if(k===2)s.pass=t+10*amp
+  if(k===3)s.chain=t+10*amp
+  break
+ case 26:{
+  const towers=s.towers??=[],reserve=s.reserve??=[]
+  if(k===3){s.boostTower=t+10*amp;break}
+  if(k===2){
+   towers.splice(towers.indexOf(m),1);reserve.push(m);h.cd[m.kind]=t
+   break
+  }
+  if(towers.includes(m)){
+   h.gold-=m.level*500;m.level++;m.at=t;trace53(h,h,m,'star')
+  }else{
+   const i=reserve.findIndex(o=>o.kind===k)
+   const tower=i<0?{kind:k,level:1}:reserve.splice(i,1)[0]
+   towers.push({...tower,x:m.x,y:m.y,at:t+.15})
+  }
+  break}
+ case 27:
+  if(!k){move(h,m.x-h.x,m.y-h.y,Math.max(0,d(h,m)-27));h.goal=null;comboV(s);dealV(a,h,h,m,v*2.5)}
+  if(k===1){for(const z of a.m)z.fistV=false;m.fistV=true;s.flurry={n:8,v:v*.77,at:t}}
+  if(k===2){s.breathe=t+10*amp;if(s.combo)s.untilCombo=t+5}
+  if(k===3){s.finisher={n:s.combo,v:v*.94,at:t};s.combo=0}
+  break
+ case 28:
+  if(!k){
+   const q=chargeV(h);s.charging=null
+   pierceV(a,h,h,m,180+280*q,15+46*q,v*(1.65+4.85*q))
+  }
+  if(k===1)s.ki=Math.min(10,(s.ki||0)+5)
+  if(k===2)s.flow=t+8*amp
+  if(k===3){
+   s.orb={x:h.x,y:h.y,tx:m.x,ty:m.y,r:55+s.ki*10,power:v*(2+s.ki*1.25)}
+   s.ki=0
+  }
+  break
+ case 29:{
+  let b=a.m.find(z=>z.hp>0&&z.heldV)
+  if(!k){m.heldV=true;s.hold=t+8;s.spin=0;break}
+  if(k===2){s.spin=t+3;s.hold=Math.max(s.hold,s.spin+.4);s.spinPower=v;break}
+  if(!b)b=nearest(h,a.m.filter(z=>z.hp>0&&z.g!==3&&d(h,z)<175))
+  if(!b)break
+  const len=d(h,m),dx=len?(m.x-h.x)/len:(h.flip?-1:1),dy=len?(m.y-h.y)/len:0
+  b.heldV=false;b.x=h.x;b.y=h.y;s.hold=0;s.spin=0
+  b.flightV={dx,dy,remain:k===3?470:360,power:v*(k===3?6:3.5),serial:++serial53,big:k===3}
+  break}
+ }
+}
+function fifthTickV(h,a,s,dt){
+ if(h.id===24){
+  s.heat=Math.max(0,s.heat-dt*(s.over>t?65:11))
+  if(s.mount&&s.mount<=t){s.mount=0;h.cd[2]=t+8;h.lastCD[2]=8}
+ }
+ if(h.id===25)for(const b of a.m)if(b.hp>0&&b.bombV?.some(o=>o.at&&o.at<=t)){
+  const bombs=b.bombV.filter(o=>o.at&&o.at<=t)
+  b.bombV=b.bombV.filter(o=>!o.at||o.at>t)
+  popV(a,h,b,bombs)
+ }
+ if(h.id===26)for(const o of s.towers||[]){
+  if(o.at>t)continue
+  const b=nearest(o,a.m)
+  if(!b||d(b,o)>(o.kind?265:170))continue
+  o.angle=Math.atan2(b.y-o.y,b.x-o.x)
+  o.at=t+(o.kind?1.65:.46)/(s.boostTower>t?3:1)
+  const v=h.atk*(1+.5*(o.level-1))*(1+.1*(h.lv[o.kind]-1))
+  if(o.kind){
+   trace53(h,o,b,'wolf');(b.echoes??=[]).push({at:t+d(o,b)/580,h,v:v*2.15})
+  }else dealV(a,h,o,b,v*.52,'star')
+ }
+ if(h.id===27){
+  if(s.untilCombo<=t)s.combo=0
+  for(const key of ['flurry','finisher']){
+   const f=s[key],ult=key==='finisher'
+   if(!f||t<f.at)continue
+   const b=ult?nearest(h,a.m):a.m.find(z=>z.hp>0&&z.fistV)
+   if(!b||d(b,h)>(ult?185:125)){s[key]=null;continue}
+   if(!ult)comboV(s)
+   dealV(a,h,h,b,f.v,'wolf');f.at=t+(ult?.033:.085)
+   if(!--f.n)s[key]=null
+  }
+ }
+ if(h.id===28){
+  if(s.charging!=null&&!chargingV(h))s.charging=null
+  const o=s.orb
+  if(o){
+   const target={x:o.tx,y:o.ty};move(o,target.x-o.x,target.y-o.y,dt*320)
+   if(d(o,target)<1){
+    trace53(h,o,o,'pop')
+    for(const b of a.m)if(b.hp>0&&d(b,o)<o.r)dealV(a,h,o,b,o.power,'snow')
+    s.orb=null
+   }
+  }
+ }
+ if(h.id===29){
+  const held=a.m.find(b=>b.heldV&&b.hp>0)
+  if(!held)s.hold=0
+  for(const b of a.m){
+   if(b.hp<=0)continue
+   if(b.heldV){
+    if(s.hold<=t){b.heldV=false;continue}
+    const spin=s.spin>t
+    b.x=cap(h.x+(spin?Math.cos(t*10)*66:0),36,1164)
+    b.y=cap(h.y+(spin?Math.sin(t*10)*66:-55),103,514)
+    if(spin)for(const z of a.m)if(z!==b&&z.hp>0&&d(z,b)<39&&!(z.spentV>t)){
+     z.spentV=t+.46;dealV(a,h,b,z,s.spinPower*1.6)
+    }
+   }
+   const f=b.flightV
+   if(!f)continue
+   const length=Math.min(dt*620,f.remain),x=b.x,y=b.y
+   move(b,f.dx*length,f.dy*length,length);f.remain-=length
+   for(const z of a.m)if(z!==b&&z.hp>0&&z.struckBallV!==f.serial&&d(z,b)<(f.big?58:36)){
+    z.struckBallV=f.serial;dealV(a,h,b,z,f.power)
+    if(f.big&&z.g!==3)move(z,f.dx*80,f.dy*80,80)
+   }
+   if(f.remain<=0||Math.hypot(b.x-x,b.y-y)<.01){b.flightV=null;dealV(a,h,h,b,f.power)}
   }
  }
 }
