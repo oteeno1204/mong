@@ -1,20 +1,20 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const mod={}
-new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
+new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
 const seats=Array.from({length:6},(_,i)=>({name:'p'+i,team:i%2,seen:Date.now()}))
 function trial(id){
  const g=mod.exports(seats)
  for(let i=0;i<91;i++)g.step()
- const a=g.a,h=a.h[0]
+ const a=g.a,h=a.h[0]=g.hero(0)
  Object.assign(h,g.hero(g.types[Math.floor(id/3)]),{id,name:'p0',x:500,y:300,lv:[3,3,3,1],mp:1000,hp:1500,H:2000,l:6})
- a.m.forEach((b,i)=>Object.assign(b,{x:535+i*2,y:300+i%2,hp:10000,H:10000,born:-2,g:0}))
+ a.m=a.m.map((b,i)=>Object.assign({},{x:535+i*2,y:300+i%2,hp:10000,H:10000,born:-2,g:0}))
  return {g,a,h,b:a.m[0],fire:()=>g.basicV(h,a,a.m.find(b=>b.hp>0),100),cast:k=>g.cast(h,k,a),run:n=>{for(let i=0;i<n;i++){g.advance(1/30);g.tickV(h,a,1/30)}}}
 }
 for(let id=0;id<36;id++){
  const {a,h,fire,cast,run,g}=trial(id)
  fire();run(20)
  if(id===23)h.v2.souls=20
- for(const k of [0,1,2,3]){if(id===21&&k!==2)g.corpseV(h,h);cast(k);assert(h.cd[k]>0,id+' '+k);run(18)}
+ for(const k of id===29?[0,2,1,3]:[0,1,2,3]){if(id===21&&k!==2)g.corpseV(h,h);cast(k);assert(h.cd[k]>0,id+' '+k);run(18)}
  assert(a.m.every(b=>Number.isFinite(b.hp+b.x+b.y)))
  JSON.stringify(g.snapshot(seats[0],0))
 }
@@ -169,3 +169,56 @@ console.log('Alpha 3 hero checks passed')
  assert.equal(h.v2.volley.length,100);run(220);assert.equal(h.v2.volley.length,0)
 }
 console.log('Alpha 4 hero checks passed')
+{
+ const {h,fire,cast,g,run}=trial(24)
+ for(let i=0;i<10;i++)fire()
+ assert.equal(h.v2.heat,100);cast(0);assert.equal(h.v2.heat,0)
+ cast(2);assert(g.rootedV(h));run(15);cast(2);assert(!g.rootedV(h))
+ cast(3);for(let i=0;i<20;i++)fire();assert.equal(h.v2.heat,0)
+}
+{
+ const {a,h,cast,fire,run,g,b}=trial(25)
+ cast(0);assert.equal(h.cd[0],0)
+ fire();assert.equal(b.hp,10000);run(150);assert.equal(b.hp,10000)
+ cast(3);cast(0);const hp=b.hp;assert(hp<9600);run(30);assert(b.hp<hp)
+ cast(2);fire();g.hit(a,h,b,50000);assert(a.m.some(z=>z.hp>0&&z.bombV?.length))
+}
+{
+ const {a,b,h,g,cast,run}=trial(26)
+ h.gold=2000
+ const place=(k,x)=>g.cast(h,k,a,{x,y:300})
+ place(0,445);run(130);assert(b.hp<10000)
+ place(0,445);assert.equal(h.gold,1500);assert.equal(h.v2.towers[0].level,2)
+ place(2,445);assert.equal(h.v2.towers.length,0)
+ place(0,580);assert.equal(h.v2.towers[0].level,2);assert.equal(h.gold,1500)
+ for(const x of [380,440,500,640]){run(130);place(0,x)}
+ assert.equal(h.v2.towers.length,5)
+ run(130);place(0,700);assert.equal(h.v2.towers.length,5)
+ h.hp=0;g.fall33(a,h);assert.equal(h.v2.towers.length,5)
+}
+{
+ const {h,b,fire,cast,run}=trial(27)
+ fire();run(70);assert.equal(h.v2.combo,0)
+ cast(1);run(31);assert.equal(h.v2.combo,8)
+ cast(2);run(90);assert.equal(h.v2.combo,8)
+ const hp=b.hp;cast(3);assert.equal(h.v2.combo,0);run(15);assert(b.hp<hp)
+}
+{
+ const {g,h,a,b,cast,run}=trial(28)
+ g.beginChargeV(h);assert(g.rootedV(h));run(61);assert.equal(g.chargeV(h),1)
+ a.m[1].x=850;cast(0);assert(!g.rootedV(h));assert(a.m[1].hp<10000)
+ cast(1);assert.equal(h.v2.ki,5);cast(3);run(25);assert(!h.v2.orb&&h.v2.ki===0)
+ run(130);cast(2);g.beginChargeV(h);assert(!g.rootedV(h))
+}
+{
+ const {a,h,g,b,cast,run}=trial(29)
+ cast(1);assert.equal(h.cd[1],0)
+ cast(0);run(5);assert(b.heldV&&b.y<h.y)
+ cast(2);run(5);assert(b.heldV);a.m[1].x=650
+ g.cast(h,1,a,{x:900,y:300});run(25)
+ assert(!b.heldV&&b.x>800&&a.m[1].hp<10000)
+ for(const z of a.m)z.g=3
+ cast(3);assert.equal(h.cd[3],0)
+ a.m[2].g=2;cast(3);assert(a.m[2].flightV.big)
+}
+console.log('Alpha 5 hero checks passed')
