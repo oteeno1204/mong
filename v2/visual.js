@@ -2,6 +2,29 @@ function paintV(h,a){
  const s=h.v2
  if(!s||h.dead)return
  c.save()
+ if(s.towers)for(const o of s.towers){
+  c.save();c.translate(o.x,o.y)
+  dot(0,5,17,'#21344083');box(-16,-9,32,17,'#37384d',5)
+  box(-13,-12,26,14,o.kind?'#e96641':'#408cb0',4)
+  c.save();c.translate(0,-10);c.rotate(o.angle||0)
+  stroke(0,0,20,0,'#29334b',10);stroke(0,-1,19,-1,'#c4d8ea',5)
+  if(o.kind)dot(18,0,5,'#ff8c3e')
+  c.restore();jewel(0,-10,10,'#fff5aa',o.kind?'#c24d1e':'#22668c')
+  for(let i=0;i<o.level;i++)twinkle((i-(o.level-1)/2)*9,7,4,'#fff197')
+  if(s.boostTower>t)arc(22,t*5,t*5+5,'#ffe569',3)
+  c.restore()
+ }
+ if(s.mount>t){stroke(h.x-24,h.y+15,h.x+24,h.y+15,'#493323',7);dot(h.x-23,h.y+12,6,'#e4ba56');dot(h.x+23,h.y+12,6,'#e4ba56')}
+ if(s.orb){const o=s.orb;dot(o.x,o.y,o.r*.41,'#1ddaff74');jewel(o.x,o.y,o.r*.3,'#fefffa','#398fe9')}
+ if(chargingV(h)){
+  const q=chargeV(h)
+  jewel(h.x+20,h.y-16,7+q*18,'#fffbd4','#16bfea')
+  c.save();c.translate(h.x,h.y);arc(37,-Math.PI/2,-Math.PI/2+TAU*q,'#ffe971',4);c.restore()
+ }
+ if(s.hold>t){
+  const b=a.m.find(b=>b.heldV)
+  if(b)stroke(h.x,h.y-20,b.x,b.y,'#ffe477',4)
+ }
  if(s.immortal>t||s.survive>t||s.barrier>0||s.queen>t){
   c.save();c.translate(h.x,h.y-6)
   arc(36,0,TAU,s.immortal>t?'#ffcf42':s.barrier>0?'#84ecff':'#ff7396',3)
@@ -95,6 +118,12 @@ function paintV(h,a){
 function badgeV(h){
  const s=h.v2||{}
  switch(h.id){
+ case 24:return s.over>t?'과열':s.infinite>t?'무한':'열 '+Math.round(s.heat||0)
+ case 25:return '폭탄 '+teams[0].m.reduce((n,b)=>n+(b.bombV?.length||0),0)
+ case 26:return '포탑 '+(s.towers?.length||0)+'/5'
+ case 27:return (s.combo||0)+'타'
+ case 28:return '기 '+(s.ki||0)+'/10'
+ case 29:return s.hold>t?'잡기 '+Math.ceil(s.hold-t):'대기'
  case 18:return s.immortal>t?'불사':s.survive>t?'생존':'+'+Math.round(100*(1-h.hp/h.H))+'%'
  case 19:return s.barrier>0?'막 '+Math.ceil(s.barrier):'흡혈'
  case 20:return sizeV(h).toFixed(2)+'배'
@@ -123,12 +152,12 @@ function badgeV(h){
  }
 }
 let trialPageV=0
-function needV(h){return h.id===18?'체력이 더 필요해요':h.id===20?'근처에 일반 몬스터가 필요해요':h.id===21?'시체 또는 해골 병사가 필요해요':h.id===22?'먼저 적을 연결해요':h.id===23?'영혼 또는 공격할 적이 부족해요':h.id===17?'불늑대를 먼저 소환해요':h.id===14?'독을 먼저 묻혀요':h.id===15?'병력이 없거나 정원이 찼어요':h.id===1?'먼저 분신을 소환해요':h.id===7?'먼저 냉기 3중첩으로 얼려요':'영창 중이에요'}
+function needV(h){return h.id===25?'먼저 평타로 폭탄을 붙여요':h.id===26?'포탑 위치·종류·단계와 골드를 확인해요':h.id===27?'근처 적에게 콤보를 쌓아요':h.id===28?'먼저 기를 모아요':h.id===29?'잡은 적이나 근처 대상을 확인해요':h.id===18?'체력이 더 필요해요':h.id===20?'근처에 일반 몬스터가 필요해요':h.id===21?'시체 또는 해골 병사가 필요해요':h.id===22?'먼저 적을 연결해요':h.id===23?'영혼 또는 공격할 적이 부족해요':h.id===17?'불늑대를 먼저 소환해요':h.id===14?'독을 먼저 묻혀요':h.id===15?'병력이 없거나 정원이 찼어요':h.id===1?'먼저 분신을 소환해요':h.id===7?'먼저 냉기 3중첩으로 얼려요':'영창 중이에요'}
 function trialsV(){
  c.drawImage(landscape(),0,0,1200,660);box(0,0,1200,660,'#0b3238bb',0)
  label('몽글대전   ·   V2 전투 연습',600,63,38,'#fff3c9')
  label('레벨 6  ·  스킬 4개 개방  ·  5,000G  ·  AI 대전',600,114,21,cream)
- ;[[18,19,20,21,22,23],[11,12,13,14,15,17],[1,2,6,7,8,10],[0,3,4,5,9,16]][trialPageV].forEach((id,i)=>{
+ ;[[24,25,26,27,28,29],[18,19,20,21,22,23],[11,12,13,14,15,17],[1,2,6,7,8,10],[0,3,4,5,9,16]][trialPageV].forEach((id,i)=>{
   const x=76+i%3*356,y=150+Math.floor(i/3)*184
   panel50(x,y,335,166);actor(id,x+54,y+68,82)
   label(heroes[id],x+208,y+36,26,'#fff5c0');label(kitsV2[id][0],x+208,y+74,21,'#a0ffda')
@@ -139,6 +168,9 @@ function trialsV(){
    if(other&&other!==p)Object.assign(other,hero(p.i),{id:p.id,hp:baseHP(p.id),H:baseHP(p.id),atk:baseAttack(p.id)})
    Object.assign(p,hero(types[Math.floor(id/3)]),{id,hp:baseHP(id),H:baseHP(id),atk:baseAttack(id),l:6,lv:[2,2,1,1],gold:5000})
    p.H+=5*[95,65,55][p.i];p.hp=p.H;p.M+=110;p.mp=p.M;p.atk+=5*growth36[Math.floor(id/3)]
+   if(id===26)say('포탑을 끌어서 배치 · 같은 자리에 놓으면 강화')
+   if(id===28)say('1번을 누른 채 조준하고 손을 떼면 발사')
+   if(id===29){Object.assign(teams[0].m[0],{x:p.x+72,y:p.y,g:0});say('1번으로 잡고 2번을 끌어 던져요')}
    if(id===21){for(let j=0;j<5;j++)corpseV(p,{x:p.x+(j-2)*42,y:p.y-65+20*(j%2)});say('연습용 시체 5개 · 부활 또는 폭발을 선택해요')}
    if(id===23){stateV(p).souls=30;say('연습용 영혼 30개 · 방출하거나 저장해 강화해요')}
    if(id===20){stateV(p).feast=15;say('연습 성장 15 · 포식 한 번으로 몸집이 커져요')}
@@ -146,8 +178,21 @@ function trialsV(){
    if(id===3){p.has.add(0);p.atk+=24;p.has.add(1)}
   })
  })
- board51('‹',118,541,90,65,()=>trialPageV=(trialPageV+3)%4,'#307568',27)
- label('연습 영웅   '+(trialPageV+1)+' / 4',354,574,24,'#fff3d2')
- board51('›',500,541,90,65,()=>trialPageV=(trialPageV+1)%4,'#307568',27)
+ board51('‹',118,541,90,65,()=>trialPageV=(trialPageV+4)%5,'#307568',27)
+ label('연습 영웅   '+(trialPageV+1)+' / 5',354,574,24,'#fff3d2')
+ board51('›',500,541,90,65,()=>trialPageV=(trialPageV+1)%5,'#307568',27)
  board51('랜덤 대전으로',611,541,370,65,()=>{reset();mode='random52'})
+}
+function clearChargeV(q){
+ if(!q||q.k!==0||p?.id!==28)return
+ if(live)sendMove('cancelCharge',0)
+ if(p.v2)p.v2.charging=null
+}
+function aimCaptionV(h,k,m,skill){
+ if(h.id===28&&!k)return '기공파  ·  '+Math.round(chargeV(h)*100)+'%  ·  놓으면 발사'
+ if(h.id===26&&k<2){
+  if(m.level)return skill.name+'  ·  '+(m.level+1)+'단계 강화  ·  '+m.level*500+'G'
+  return skill.name+(h.v2?.reserve?.some(o=>o.kind===k)?'  ·  회수한 포탑 재배치':'  ·  새 포탑 설치')
+ }
+ return skill.name+'  ·  '+skill.desc
 }
