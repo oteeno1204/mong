@@ -28,3 +28,4 @@ for(const path of ['Mongle-2.5D-v23.html','game.cjs']){
 
 require('./upgrade.cjs')
 require('./motion.cjs')
+require('./herd.cjs')
