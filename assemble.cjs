@@ -2,3 +2,26 @@ const fs=require('node:fs')
 const data=Buffer.concat(Array.from({length:15},(_,i)=>fs.readFileSync('client/'+String(i).padStart(2,'0'))))
 if(require('node:crypto').createHash('sha256').update(data).digest('hex')!=='a8345323a51e1696c4db1741a35f5f8cfa75238917f45ae84111fd81abc48c3b')throw Error('Client checksum mismatch')
 fs.writeFileSync('Mongle-2.5D-v23.html',data)
+// Apply the same balance rules to the local simulator and authoritative server.
+for(const path of ['Mongle-2.5D-v23.html','game.cjs']){
+ let src=fs.readFileSync(path,'utf8')
+ if(src.includes('function rate(q=0)'))continue
+ function change(from,to){
+  if(src.split(from).length!==2)throw Error('Balance source mismatch: '+from)
+  src=src.replace(from,to)
+ }
+ change('spawn(a,30)','spawn(a,20)')
+ change('Math.round(base*[420,650,1100,2500][g]/240)','Math.round(1.30*Math.round(base*[420,650,1100,2500][g]/240))')
+ change('h.hp-=1.07*1.15*','h.hp-=1.30*1.07*1.15*')
+ change('function rate(){return [4,5,8,11,14,17,20,23,26,29,32,35][Math.floor(t/60)]||38+5*(Math.floor(t/60)-12)}',`function rate(q=0){
+ const minute=Math.floor(t/60)
+ const base=[6,8,11,14,18,22,26,30,34,38,42,46][minute]??50+6*(minute-12)
+ return base+2*Math.min(3,Math.floor(q/20))
+}`)
+ change('dt*rate()','dt*rate(a.q)')
+ if(path.endsWith('.html')){
+  change("초당 '+rate()","초당 '+rate(a.q)")
+  change('2.5D · 23</title>','2.5D · 23.1</title>')
+ }
+ fs.writeFileSync(path,src)
+}
