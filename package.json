@@ -1,0 +1,1 @@
+{"name":"mongle-arena","version":"23.0.0","private":true,"engines":{"node":"22.x"},"scripts":{"build":"node assemble.cjs","test":"node check.cjs","start":"node server.cjs"}}
