@@ -1,7 +1,37 @@
-function paintV(h){
+function paintV(h,a){
  const s=h.v2
  if(!s||h.dead)return
  c.save()
+ if(s.immortal>t||s.survive>t||s.barrier>0||s.queen>t){
+  c.save();c.translate(h.x,h.y-6)
+  arc(36,0,TAU,s.immortal>t?'#ffcf42':s.barrier>0?'#84ecff':'#ff7396',3)
+  for(let j=0;j<4;j++)twinkle(36*Math.cos(t*2+j*TAU/4),36*Math.sin(t*2+j*TAU/4),4,'#fff2c6')
+  c.restore()
+ }
+ for(const o of s.corpses||[]){
+  c.save();c.globalAlpha*=cap(o.end-t,0,1)
+  dot(o.x,o.y,11,'#472458a8');stroke(o.x-5,o.y-4,o.x+5,o.y+4,'#fff0ce',3)
+  stroke(o.x+5,o.y-4,o.x-5,o.y+4,'#fff0ce',3);c.restore()
+ }
+ for(const o of s.bones||[]){
+  c.save();c.translate(o.x,o.y+Math.sin(t*6+o.x)*2)
+  dot(0,5,10,'#512674');stroke(-5,1,5,1,'#fff0cf',2);stroke(-4,5,4,5,'#fff0cf',2)
+  stroke(9,5,14,-8,'#ceeaff',3);stroke(7,1,13,3,'#ffa53a',3)
+  dot(0,-8,10,'#482d5a');dot(0,-8,8.5,'#fff1d0')
+  for(const i of [-3,3])dot(i,-8,2.4,'#361f54')
+  c.restore()
+ }
+ if(h.id===22){
+  let last
+  for(const b of a.m)if(b.hp>0&&b.linkV>t){
+   if(last)stroke(last.x,last.y-8,b.x,b.y-8,s.amp>t?'#ff4dc7':'#6434c3',2.5)
+   dot(b.x,b.y-8,4,'#f9b3ff');last=b
+  }
+ }
+ if(h.id===23&&s.souls)for(let i=0;i<Math.ceil(s.souls/10);i++){
+  const u=t*1.65+i*TAU/Math.ceil(s.souls/10)
+  jewel(h.x+35*Math.cos(u),h.y-6+20*Math.sin(u),5,'#ddffff','#5930aa')
+ }
  if(s.army)for(const o of s.army){
   c.save();c.globalAlpha*=o.end?.56:1
   dot(o.x,o.y+5,10,'#17375777')
@@ -65,6 +95,12 @@ function paintV(h){
 function badgeV(h){
  const s=h.v2||{}
  switch(h.id){
+ case 18:return s.immortal>t?'불사':s.survive>t?'생존':'+'+Math.round(100*(1-h.hp/h.H))+'%'
+ case 19:return s.barrier>0?'막 '+Math.ceil(s.barrier):'흡혈'
+ case 20:return sizeV(h).toFixed(2)+'배'
+ case 21:return '뼈 '+(s.bones?.length||0)+'/'+(s.corpses?.length||0)
+ case 22:return '연결 '+teams[0].m.filter(b=>b.linkV>t).length
+ case 23:return '영혼 '+(s.souls||0)
  case 11:return s.rush>t?'질주':Math.floor((s.miles||0)/3.2)+'%'
  case 12:return s.hidden>t?'은신':s.dance>t?'난무':'암습'
  case 13:return Math.round(thresholdV(h)*100)+'%'
@@ -87,12 +123,12 @@ function badgeV(h){
  }
 }
 let trialPageV=0
-function needV(h){return h.id===17?'불늑대를 먼저 소환해요':h.id===14?'독을 먼저 묻혀요':h.id===15?'병력이 없거나 정원이 찼어요':h.id===1?'먼저 분신을 소환해요':h.id===7?'먼저 냉기 3중첩으로 얼려요':'영창 중이에요'}
+function needV(h){return h.id===18?'체력이 더 필요해요':h.id===20?'근처에 일반 몬스터가 필요해요':h.id===21?'시체 또는 해골 병사가 필요해요':h.id===22?'먼저 적을 연결해요':h.id===23?'영혼 또는 공격할 적이 부족해요':h.id===17?'불늑대를 먼저 소환해요':h.id===14?'독을 먼저 묻혀요':h.id===15?'병력이 없거나 정원이 찼어요':h.id===1?'먼저 분신을 소환해요':h.id===7?'먼저 냉기 3중첩으로 얼려요':'영창 중이에요'}
 function trialsV(){
  c.drawImage(landscape(),0,0,1200,660);box(0,0,1200,660,'#0b3238bb',0)
  label('몽글대전   ·   V2 전투 연습',600,63,38,'#fff3c9')
  label('레벨 6  ·  스킬 4개 개방  ·  5,000G  ·  AI 대전',600,114,21,cream)
- ;[[11,12,13,14,15,17],[1,2,6,7,8,10],[0,3,4,5,9,16]][trialPageV].forEach((id,i)=>{
+ ;[[18,19,20,21,22,23],[11,12,13,14,15,17],[1,2,6,7,8,10],[0,3,4,5,9,16]][trialPageV].forEach((id,i)=>{
   const x=76+i%3*356,y=150+Math.floor(i/3)*184
   panel50(x,y,335,166);actor(id,x+54,y+68,82)
   label(heroes[id],x+208,y+36,26,'#fff5c0');label(kitsV2[id][0],x+208,y+74,21,'#a0ffda')
@@ -103,12 +139,15 @@ function trialsV(){
    if(other&&other!==p)Object.assign(other,hero(p.i),{id:p.id,hp:baseHP(p.id),H:baseHP(p.id),atk:baseAttack(p.id)})
    Object.assign(p,hero(types[Math.floor(id/3)]),{id,hp:baseHP(id),H:baseHP(id),atk:baseAttack(id),l:6,lv:[2,2,1,1],gold:5000})
    p.H+=5*[95,65,55][p.i];p.hp=p.H;p.M+=110;p.mp=p.M;p.atk+=5*growth36[Math.floor(id/3)]
+   if(id===21){for(let j=0;j<5;j++)corpseV(p,{x:p.x+(j-2)*42,y:p.y-65+20*(j%2)});say('연습용 시체 5개 · 부활 또는 폭발을 선택해요')}
+   if(id===23){stateV(p).souls=30;say('연습용 영혼 30개 · 방출하거나 저장해 강화해요')}
+   if(id===20){stateV(p).feast=15;say('연습 성장 15 · 포식 한 번으로 몸집이 커져요')}
    if(id===10){teams[0].h[0].hp*=.55;say('치유 연습 · 다친 아군을 회복해 신성탄을 날려 보세요')}
    if(id===3){p.has.add(0);p.atk+=24;p.has.add(1)}
   })
  })
- board51('‹',118,541,90,65,()=>trialPageV=(trialPageV+2)%3,'#307568',27)
- label('연습 영웅   '+(trialPageV+1)+' / 3',354,574,24,'#fff3d2')
- board51('›',500,541,90,65,()=>trialPageV=(trialPageV+1)%3,'#307568',27)
+ board51('‹',118,541,90,65,()=>trialPageV=(trialPageV+3)%4,'#307568',27)
+ label('연습 영웅   '+(trialPageV+1)+' / 4',354,574,24,'#fff3d2')
+ board51('›',500,541,90,65,()=>trialPageV=(trialPageV+1)%4,'#307568',27)
  board51('랜덤 대전으로',611,541,370,65,()=>{reset();mode='random52'})
 }
