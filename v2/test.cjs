@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const mod={}
-new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,formV,defV,useBrewV,brewV,setPoleV,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
+new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,items,places,itemId7,slot7,group7,bonus7,formV,defV,useBrewV,brewV,setPoleV,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
 const seats=Array.from({length:6},(_,i)=>({name:'p'+i,team:i%2,seen:Date.now()}))
 function trial(id){
  const g=mod.exports(seats)
@@ -256,3 +256,42 @@ console.log('Alpha 5 hero checks passed')
  assert(g.useBrewV(h,a,0,id));assert(!g.useBrewV(h,a,0,id));assert.equal(bag.length,3)
 }
 console.log('Alpha 6 hero checks passed')
+{
+ const {g}=trial(0),rows=g.items.flat()
+ assert.deepEqual(g.items.map(x=>x.length),[44,44,6,6])
+ assert.equal(new Set(rows.map(x=>x[0])).size,100)
+ const seen=new Set()
+ for(const [j,list] of g.items.entries())for(const [k,row] of list.entries()){
+  const {g,h}=trial(9),id=g.itemId7(j,k)
+  assert(!seen.has(id));seen.add(id);assert.equal(g.slot7(id),k);assert.equal(g.group7(id),j)
+  assert(!row[1].includes('undefined'))
+  let no=0
+  const action=(op,k)=>g.input(seats[0],{epoch:1,actions:[{no:++no,op,j,k}]})
+  h.gold=5000;h.mp=10
+  const atk=h.atk,def=h.def
+  action('buy',k);assert.equal(h.gold,5000)
+  ;[h.x,h.y]=g.places[j]
+  h.dead=1;action('buy',k);assert.equal(h.gold,5000);h.dead=0
+  action('buy',k);assert.equal(h.gold,5000-row[2],row[0])
+  if(j>=2)continue
+  assert(h.has.has(id));action('buy',k);assert.equal(h.gold,5000-row[2])
+  if(k>=8)assert.deepEqual(h.eq7,row[3])
+  action('sell',id);assert.equal(h.gold,5000-Math.ceil(row[2]/2))
+  assert.equal(h.atk,atk);assert.equal(h.def,def);assert(!h.has.size);assert.deepEqual(h.eq7,{})
+ }
+}
+{
+ const {g,h,b}=trial(3)
+ let no=0
+ const send=(op,k)=>g.input(seats[0],{epoch:1,actions:[{no:++no,op,k,j:1}]})
+ h.gold=50000;send('forge',0);assert.equal(h.gold,50000)
+ ;[h.x,h.y]=g.places[1]
+ for(let i=37;i<=43;i++)send('buy',i)
+ assert.equal(h.has.size,6);assert(!h.has.has(243))
+ g.advance(1);const gold=h.gold,before=g.bonus7(h,b)
+ send('forge',0);send('forge',0);assert.equal(h.gold,gold-1000)
+ assert(Math.abs(g.bonus7(h,b)-before-.18)<1e-6)
+ g.advance(31);assert.equal(g.bonus7(h,b),before)
+ send('forge',0);assert.equal(h.gold,gold-2000)
+}
+console.log('Alpha 7: all 100 purchases, 88 resales, capacity and forge checks passed')
