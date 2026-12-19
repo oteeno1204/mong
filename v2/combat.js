@@ -1,5 +1,12 @@
 // Shared simulation. Never put actor references in a hero's replicated state.
 const kitsV2={
+ 18:['난도질','광기','체력이 낮을수록 빠르고 강해짐','피의대가|self|현재 체력 25%로 8초간 공격 강화','광폭화|self|6초간 이동과 공격 가속','생존본능|self|12초 안에 치명상 한 번 방지','불사|self|6초간 체력 1 아래로 내려가지 않음'],
+ 19:['흡혈도끼','혈액변환','최대 체력에 비례해 공격 강화','피의갈증|self|6초간 흡혈량 대폭 증가','생명강탈|shot|공격 후 10초간 최대 체력 흡수','혈액저장|self|10초간 초과 흡혈을 보호막으로','혈의여왕|self|12초간 최대 체력과 흡혈 강화'],
+ 20:['거대망치','성장','20마리마다 몸집과 사거리 증가','밟기|ring|몸집에 따라 발밑을 강타','포식|shot|일반 적을 삼켜 성장 5 추가','거인의피부|self|8초간 몸집에 비례해 방어 강화','초거대화|self|10초간 이동하며 적을 밟음'],
+ 21:['죽음의손길','사령술','처치한 자리에 8초간 시체 유지','부활|self|시체 하나를 해골 병사로','시체폭발|self|남은 시체를 모두 폭발시킴','뼈갑옷|self|병사 하나를 방어막으로 전환','망자의군단|self|시체를 최대 15기까지 부활'],
+ 22:['저주의눈','운명공유','연결된 적끼리 피해 일부 공유','영혼사슬|shot|선택한 적 주위 최대 6명 연결','고통증폭|self|8초간 공유 피해 증가','사형선고|shot|연결된 적 한 명에게 강타','운명의장난|shot|최대 25명을 하나로 연결'],
+ 23:['혼령탄','영혼저장','처치당 영혼 하나, 최대 100개','영혼방출|self|영혼 5개로 추적탄 5발','영혼흡수|self|영혼 5개로 체력과 마나 회복','혼령강화|self|10초간 보유 영혼으로 평타 강화','백귀야행|self|영혼을 전부 추적탄으로 방출'],
+
  11:['기마창','충돌','달려서 적과 충돌할수록 강해짐','돌진|dash|전방의 적을 꿰뚫고 돌파','가속|self|6초간 이동 속도 상승','강철마갑|self|충돌 강화와 이동 중 피해 감소','무쌍질주|self|10초간 적을 밀어내며 질주'],
  12:['암습','살의','처치 후 다음 적 뒤로 이동','그림자습격|blink|적 뒤로 이동해 치명타','은신|self|3초간 적의 추적 해제','죽음의표식|shot|표식이 걸린 적 처치 시 마나 회복','죽음의춤|self|7초간 자동 추적 암살'],
  13:['단두검','처형','약한 일반 몬스터를 즉시 처형','심판|shot|최대 체력 비례 피해','족쇄|shot|체력 높은 적을 묶고 약화','숙련된 집행|self|처형 기준 강화와 약자 즉결','최후의심판|self|8초간 처형 기준 55%'],
@@ -28,12 +35,12 @@ for(const [id,kit] of Object.entries(kitsV2)){
 function stateV(h){return h.v2??={x:h.x,y:h.y,still:t,food:0,series:0,shots:[],heat:0,combo:0}}
 function countV(h){return (1+Math.min(6,h.has.size))*(h.v2?.double>t?2:1)}
 function rankV(h){const s=stateV(h);return s.ancient>t?4:1+[6,20,45].filter(n=>s.food>=n).length}
-function defV(h){return h.def*(h.v2?.iron>t?2:1)}
+function defV(h){return h.def*(h.v2?.iron>t?2:1)+(h.v2?.hide>t?sizeV(h)*40:0)}
 function reachV(h){
  const s=stateV(h)
  if(h.id===0)return 85*(1+.12*Math.floor(h.l/5))*(s.great>t?1.65:1)
  if(h.id===4)return s.post>t&&t-s.still>.45?390:280
- if(h.id===20)return 72+Math.min(85,Math.floor(h.kill/20)*9)
+ if(h.id===20)return 72*sizeV(h)
  return [67,214,190][h.i]
 }
 function arcV(origin,point,b,r,cos){
@@ -143,12 +150,7 @@ function basicV(h,a,m,v){
   if(s.fused>t){rate(1.85);strike(m,2.1)}
   else{if(s.wolf&&d(h,s.wolf)<95)rate(1.4);strike(m,s.wolf&&d(m,s.wolf)<40?1.9:1)}
   break
- case 18:rate(2-h.hp/h.H);strike(m,2-h.hp/h.H);break
- case 19:{const damage=Math.min(m.hp,v+h.H*.024);dealV(a,h,h,m,v+h.H*.024);h.hp=Math.min(h.H,h.hp+.1*damage);break}
- case 20:for(const b of near(m,reachV(h)*.7))strike(b,1.1);break
- case 21:if(strike(m))pet53(h,'ghost',0,v*.52,1,4);break
- case 22:m.curseV=t+4;strike(m);for(const b of near(h,280).filter(b=>b!==m&&b.curseV>t).slice(0,5))strike(b,.4);break
- case 23:(m.echoes??=[]).push({at:t+d(m,h)/490,h,v:v*1.52});trace53(h,h,m,'ghost');break
+ case 18:case 19:case 20:case 21:case 22:case 23:fourthBasicV(h,a,m,v);break
  case 24:if(s.over>t){h.aa=s.over;break}rate(Math.min(5,2+(t-s.still)*.65));strike(m,.49);s.heat+=10;if(s.heat>=100){s.over=t+1.35;s.heat=0}break
  case 25:(m.echoes??=[]).push({at:t+1.25,h,v:v*1.8});trace53(h,h,m,'wolf');break
  case 26:strike(m,1.2);for(const o of h.pets53||[])if(o.fixed&&d(h,o)<100)o.at-=.45;break
@@ -167,6 +169,7 @@ function castV(h,a,k,m,v){
  const s=stateV(h),id=h.id,amp=1+.08*(h.lv[k]-1)
  if(!kitsV2[id])return cast54(h,a,k,m,v)
  effect(a,h,110,cols[k],m,k)
+ if(id>=18&&id<=23)return fourthCastV(h,a,k,m,v,amp)
  if([11,12,13,14,15,17].includes(id))return thirdCastV(h,a,k,m,v,amp)
  if([1,2,6,7,8,10].includes(id))return secondCastV(h,a,k,m,v,amp)
  switch(id){
@@ -195,6 +198,7 @@ function tickV(h,a,dt){
  const s=stateV(h)
  secondTickV(h,a,s,dt)
  thirdTickV(h,a,s,dt)
+ if(h.id>=18&&h.id<=23)fourthTickV(h,a,s,dt)
  if(d(s,h)>.05){s.still=t;s.x=h.x;s.y=h.y}
  if(s.shots.length)flyV(h,a,s,dt)
  if(h.id===24)s.heat=Math.max(0,s.heat-dt*11)
@@ -257,6 +261,7 @@ function shareV(h,a,n){
 }
 function allowV(h,a,k){
  const s=h.v2||{}
+ if(h.id>=18&&h.id<=23)return canFourthV(h,a,k)
  if(h.id===14&&k===2)return a.m.some(b=>b.hp>0&&b.toxV?.end>t)
  if(h.id===15){
   const n=s.army?.filter(o=>!o.end).length||0
@@ -269,6 +274,7 @@ function allowV(h,a,k){
  return true
 }
 function costV(h,k){
+ if(h.id===23&&k===1)return 0
  if(h.id===6&&k===1||h.id===2&&k===0&&h.v2?.free>t)return 0
  return costTable[h.i][k]*(h.has.has(13)?.8:1)
 }
@@ -414,6 +420,8 @@ function slainV(a,h,m){
    const b=nearest(h,a.m)
    if(b&&d(b,h)<205)behindV(h,b)
   }
+  if(h.id===21)corpseV(h,m)
+  if(h.id===23)stateV(h).souls=Math.min(100,(h.v2.souls||0)+1)
   if(h.id===15&&(h.kill+1)%12===0)recruitV(h,false,.42)
  }
  if(m.toxV){
@@ -542,4 +550,184 @@ function rideSpeedV(h){
  const s=h.v2
  if(h.id!==11||!s)return 1
  return s.rush>t?2.25:s.boost>t?1.2+Math.min(.7,(t-s.accelStart)*.27):1
+}
+
+// Alpha 4. Temporary health bonuses are tracked separately from level and item gains.
+function sizeV(h){
+ const s=h.v2||{}
+ return Math.min(2.2,1+.12*Math.floor((h.kill+(s.feast||0))/20))*(s.giant>t?1.45:1)
+}
+function expireHealthV(h,death=false){
+ const s=h.v2
+ if(!s?.health)return
+ for(const [key,o] of Object.entries(s.health))if(death||o.end<=t){
+  h.H-=o.value;h.hp=Math.min(h.hp,h.H);delete s.health[key]
+ }
+}
+function bonusHealthV(h,key,value,seconds){
+ const s=stateV(h),pool=s.health??={}
+ const gain=value-(pool[key]?.value||0)
+ h.H+=gain;h.hp=Math.min(h.H,h.hp+Math.max(0,gain))
+ pool[key]={value,end:t+seconds}
+}
+function woundV(h,damage){
+ const s=h.v2
+ if(s?.barrier>0){
+  const absorbed=Math.min(damage,s.barrier)
+  s.barrier-=absorbed;damage-=absorbed
+ }
+ h.hp-=damage
+ if(h.id!==18||h.hp>0)return
+ if(s?.immortal>t)h.hp=1
+ else if(s?.survive>t){s.survive=0;h.hp=1;h.safe=t+.8}
+}
+function drainV(h,damage){
+ const s=stateV(h),gain=damage*(.1+(s.thirst>t?.24:0)+(s.queen>t?.18:0))
+ if(s.bank>t)s.barrier=Math.min(.42*h.H,(s.barrier||0)+Math.max(0,h.hp+gain-h.H))
+ h.hp=Math.min(h.H,h.hp+gain)
+}
+function corpseV(h,m){
+ const list=stateV(h).corpses??=[]
+ list.push({x:m.x,y:m.y,end:t+8})
+ if(list.length>40)list.shift()
+}
+function markNetworkV(a,m,count){
+ const list=a.m.filter(o=>o.hp>0).sort((x,y)=>d(m,x)-d(m,y))
+ for(const [i,b] of list.entries())b.linkV=i<count?t+10:0
+}
+function shareDamageV(a,m,amount){
+ if(!(m.linkV>t))return
+ const owner=a.h.find(h=>h.id===22&&!h.dead)
+ if(!owner)return
+ const s=stateV(owner),targets=a.m.filter(b=>b!==m&&b.hp>0&&b.linkV>t)
+ const v=amount*(s.amp>t?.58:.30)
+ for(const b of targets){
+  trace53(owner,m,b,'ghost')
+  hit(a,owner,b,v,true)
+ }
+}
+function fourthBasicV(h,a,m,v){
+ const s=stateV(h)
+ switch(h.id){
+ case 18:{
+  const rage=2-h.hp/h.H
+  h.aa=t+(h.aa-t)/(rage*(s.frenzy>t?1.65:1))
+  dealV(a,h,h,m,v*rage*(s.paid>t?1.65:1));break}
+ case 19:{
+  const hp=m.hp
+  dealV(a,h,h,m,v+h.H*.024)
+  drainV(h,hp-Math.max(0,m.hp));break}
+ case 20:
+  for(const b of a.m)if(b.hp>0&&d(b,m)<reachV(h)*.7)dealV(a,h,h,b,v*1.1)
+  break
+ case 21:dealV(a,h,h,m,v*1.45,'ghost');break
+ case 22:
+  if(!(m.linkV>t)&&a.m.filter(b=>b.linkV>t&&b.hp>0).length<6)m.linkV=t+5
+  dealV(a,h,h,m,v*1.18,'ghost');break
+ case 23:
+  (m.echoes??=[]).push({at:t+d(m,h)/490,h,v:v*1.52*(s.hoard>t?1+(s.souls||0)*.022:1)})
+  trace53(h,h,m,'ghost');break
+ }
+}
+function canFourthV(h,a,k){
+ const s=h.v2||{}
+ if(h.id===18&&!k)return h.hp>1
+ if(h.id===20&&k===1)return a.m.some(b=>b.hp>0&&!b.g&&d(h,b)<=range53(h,k))
+ if(h.id===21){
+  if(k===2)return s.bones?.some(b=>b.end>t)
+  return s.corpses?.some(b=>b.end>t)&&(k===1||!(s.bones?.length>=15))
+ }
+ if(h.id===22&&k===2)return a.m.some(b=>b.hp>0&&b.linkV>t&&d(h,b)<=range53(h,k))
+ if(h.id===23)return (s.souls||0)>=(k<2?5:1)&&(k===1||k===2||a.m.some(b=>b.hp>0))
+ return true
+}
+function fourthCastV(h,a,k,m,v,amp){
+ const s=stateV(h)
+ switch(h.id){
+ case 18:
+  if(!k){h.hp=Math.max(1,h.hp*.75);s.paid=t+8*amp}
+  if(k===1){s.frenzy=t+6*amp;h.sprint=s.frenzy}
+  if(k===2)s.survive=t+12*amp
+  if(k===3)s.immortal=t+6
+  break
+ case 19:
+  if(!k)s.thirst=t+6*amp
+  if(k===1){
+   const hp=m.hp;dealV(a,h,h,m,3.8*v,'wolf')
+   const amount=hp-Math.max(m.hp,0)
+   bonusHealthV(h,'steal',Math.ceil(Math.min(h.H*.2,amount)),10);drainV(h,amount)
+  }
+  if(k===2)s.bank=t+10*amp
+  if(k===3){
+   s.queen=t+12
+   const base=h.H-Object.values(s.health||{}).reduce((n,o)=>n+o.value,0)
+   bonusHealthV(h,'queen',Math.round(base*.45*amp),12)
+  }
+  break
+ case 20:
+  if(!k)for(const b of a.m){if(b.hp>0&&d(h,b)<=reachV(h)*1.2)dealV(a,h,h,b,2.35*v*sizeV(h))}
+  if(k===1&&m.hp>0&&!m.g&&dealV(a,h,h,m,5*m.hp))s.feast=(s.feast||0)+5
+  if(k===2){s.hide=t+8*amp}
+  if(k===3)s.giant=t+10*amp
+  break
+ case 21:{
+  const bones=s.bones??=[]
+  s.corpses=(s.corpses||[]).filter(o=>o.end>t)
+  if(k===2){bones.shift();s.barrier=Math.min(h.H*.65,(s.barrier||0)+h.H*.26*amp);break}
+  if(k===1){
+   const remains=s.corpses.splice(0)
+   for(const o of remains){
+    trace53(h,o,o,'pop')
+    for(const b of a.m)if(b.hp>0&&d(o,b)<85)dealV(a,h,o,b,2.65*v,'ghost')
+   }
+   break
+  }
+  for(const o of s.corpses.splice(0,k===3?15-bones.length:1))
+   bones.push({x:o.x,y:o.y,at:t+.15,end:t+20,power:amp})
+  break}
+ case 22:
+  if(k===0||k===3)markNetworkV(a,m,k?25:6)
+  if(k===1)s.amp=t+8*amp
+  if(k===2)dealV(a,h,h,m,7*v,'ghost')
+  break
+ case 23:
+  if(k===1){
+   s.souls-=5;h.hp=Math.min(h.H,h.hp+h.H*.23*amp);h.mp=Math.min(h.M,h.mp+h.M*.32*amp)
+  }else if(k===2)s.hoard=t+10*amp
+  else{
+   const n=k===3?s.souls:5;s.souls-=n
+   const queue=s.volley??=[]
+   for(let i=0;i<n;i++)queue.push(v*(k===3?1.55:1.35))
+   s.nextSoul=t
+  }
+  break
+ }
+}
+function fourthTickV(h,a,s,dt){
+ if(h.id===19)expireHealthV(h)
+ if(h.id===20&&s.giant>t&&d(h,s)>.2){
+  for(const b of a.m)if(b.hp>0&&d(h,b)<40*sizeV(h)&&!(b.footV>t)){
+   b.footV=t+.6;dealV(a,h,h,b,h.atk*1.75)
+  }
+ }
+ if(h.id===21){
+  if(s.corpses)s.corpses=s.corpses.filter(o=>o.end>t)
+  if(s.bones){
+   s.bones=s.bones.filter(o=>o.end>t)
+   for(const o of s.bones){
+    const b=nearest(o,a.m)
+    if(!b||d(h,b)>390){move(o,h.x-o.x,h.y-o.y,dt*195);continue}
+    o.flip=b.x<o.x
+    if(d(o,b)>33)move(o,b.x-o.x,b.y-o.y,dt*200)
+    else if(o.at<=t){o.at=t+.85;dealV(a,h,o,b,h.atk*.54*o.power,'ghost')}
+   }
+  }
+ }
+ if(h.id===23&&s.volley?.length&&s.nextSoul<=t){
+  const pool=a.m.filter(b=>b.hp>0).sort((x,y)=>d(h,x)-d(h,y))
+  if(pool.length){
+   const b=pool[s.volley.length%Math.min(12,pool.length)]
+   s.nextSoul=t+.04;dealV(a,h,h,b,s.volley.shift(),'ghost')
+  }
+ }
 }
