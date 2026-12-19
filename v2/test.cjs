@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const mod={}
-new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
+new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,formV,defV,useBrewV,brewV,setPoleV,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
 const seats=Array.from({length:6},(_,i)=>({name:'p'+i,team:i%2,seen:Date.now()}))
 function trial(id){
  const g=mod.exports(seats)
@@ -14,6 +14,8 @@ for(let id=0;id<36;id++){
  const {a,h,fire,cast,run,g}=trial(id)
  fire();run(20)
  if(id===23)h.v2.souls=20
+ if(id===33)h.gold=2000
+ if(id===35)h.v2.bag=[{kind:1,grade:1,id:0}]
  for(const k of id===29?[0,2,1,3]:[0,1,2,3]){if(id===21&&k!==2)g.corpseV(h,h);cast(k);assert(h.cd[k]>0,id+' '+k);run(18)}
  assert(a.m.every(b=>Number.isFinite(b.hp+b.x+b.y)))
  JSON.stringify(g.snapshot(seats[0],0))
@@ -222,3 +224,35 @@ console.log('Alpha 4 hero checks passed')
  a.m[2].g=2;cast(3);assert(a.m[2].flightV.big)
 }
 console.log('Alpha 5 hero checks passed')
+{
+ const {h,b,cast,run}=trial(30)
+ cast(0);assert(h.v2.garden[0].ready>1);cast(1);run(1);assert(b.hp<=0);assert.equal(h.kill,1)
+}
+{
+ const {g,h,cast,run}=trial(31)
+ cast(0);assert(g.defV(h)>50);cast(1);assert.equal(g.formV(h),2);cast(2);assert.equal(g.reachV(h),280)
+ cast(3);assert.equal(g.formV(h),4);run(500);assert.equal(g.formV(h),3)
+}
+{
+ const {h,b,cast,run}=trial(32)
+ run(1);h.x+=35;run(8);assert(b.hp<10000);cast(3);run(180);assert(h.v2.path.length>0);run(450);assert(!h.v2.path.length)
+}
+{
+ const {g,h,b,cast}=trial(33)
+ h.gold=1500;cast(1);assert.equal(h.gold,1000);cast(2);assert.equal(h.gold,850);assert(b.hp<=0&&!h.kill)
+ g.advance(12.1);g.step();assert.equal(h.gold,1500);g.step();assert.equal(h.gold,1500)
+}
+{
+ const {g,h,a,b,run}=trial(34)
+ a.m.length=2;b.x=550;a.m[1].x=710
+ g.cast(h,0,a,{x:600,y:300});g.cast(h,1,a,{x:710,y:300})
+ assert.equal(b.poleV,1);assert.equal(a.m[1].poleV,-1);run(30);assert(!b.poleV&&b.hp<10000&&a.m[1].hp<10000)
+}
+{
+ const {g,h,a,cast}=trial(35)
+ cast(0);const bag=h.v2.bag,orig=bag[0];cast(1);assert.notEqual(bag[0].kind,orig.kind)
+ g.brewV(h.v2,1);cast(2);assert.equal(bag.length,1);assert(bag[0].grade>=2)
+ cast(3);assert.equal(bag.length,4);const id=bag[0].id
+ assert(g.useBrewV(h,a,0,id));assert(!g.useBrewV(h,a,0,id));assert.equal(bag.length,3)
+}
+console.log('Alpha 6 hero checks passed')
