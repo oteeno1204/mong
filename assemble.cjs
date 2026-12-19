@@ -25,3 +25,5 @@ for(const path of ['Mongle-2.5D-v23.html','game.cjs']){
  }
  fs.writeFileSync(path,src)
 }
+
+require('./upgrade.cjs')
