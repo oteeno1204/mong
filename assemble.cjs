@@ -15,13 +15,13 @@ for(const path of ['Mongle-2.5D-v23.html','game.cjs']){
  change('h.hp-=1.07*1.15*','h.hp-=1.30*1.07*1.15*')
  change('function rate(){return [4,5,8,11,14,17,20,23,26,29,32,35][Math.floor(t/60)]||38+5*(Math.floor(t/60)-12)}',`function rate(q=0){
  const minute=Math.floor(t/60)
- const base=[6,8,11,14,18,22,26,30,34,38,42,46][minute]??50+6*(minute-12)
- return base+2*Math.min(3,Math.floor(q/20))
+ const base=[5,7,10,14,18,21,25,29,33,36,40,44][minute]??48+6*(minute-12)
+ return base
 }`)
  change('dt*rate()','dt*rate(a.q)')
  if(path.endsWith('.html')){
   change("초당 '+rate()","초당 '+rate(a.q)")
-  change('2.5D · 23</title>','2.5D · 23.1</title>')
+  change('2.5D · 23</title>','2.5D · 23.2</title>')
  }
  fs.writeFileSync(path,src)
 }
