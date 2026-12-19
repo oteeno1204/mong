@@ -2,6 +2,29 @@ function paintV(h){
  const s=h.v2
  if(!s||h.dead)return
  c.save()
+ if(s.army)for(const o of s.army){
+  c.save();c.globalAlpha*=o.end?.56:1
+  dot(o.x,o.y+5,10,'#17375777')
+  actor(o.bow?3:0,o.x,o.y-5,30,o.flip,1,t)
+  dot(o.x,o.y+7,3,o.bow?'#ffce60':'#64e8fa');c.restore()
+ }
+ if(s.wolf){
+  if(s.fused>t){
+   c.save();c.translate(h.x,h.y-24)
+   for(const sign of [-1,1]){
+    c.save();c.scale(sign,1);c.fillStyle='#ff712b';c.strokeStyle='#723017';c.lineWidth=2
+    c.beginPath();c.moveTo(7,-3);c.lineTo(22,-20);c.lineTo(19,1);c.closePath();c.fill();c.stroke()
+    for(let i=0;i<3;i++)stroke(18+i*4,16,25+i*4,29,'#ffe676',2)
+    c.restore()
+   }
+   c.translate(0,22);arc(31,0,TAU,'#ff813d',3);c.restore()
+  }else familiar53({...s.wolf,type:'wolf',ang:0,end:t+2,rank:2})
+ }
+ if(h.id===11&&h.walk>t){
+  c.save();c.translate(h.x,h.y);c.rotate(h.travel||0)
+  for(let j=-1;j<=1;j++)stroke(-15,j*10,-32-(s.miles||0)/8,j*12,s.rush>t?'#ffde5c':'#e6fff3',3)
+  c.restore()
+ }
  if(s.copies)for(const o of s.copies){
   c.save();c.globalAlpha*=.63;dot(o.x,o.y+13,11,'#7372fb');actor(1,o.x,o.y-7,46,o.flip,1,t);c.restore()
  }
@@ -42,6 +65,12 @@ function paintV(h){
 function badgeV(h){
  const s=h.v2||{}
  switch(h.id){
+ case 11:return s.rush>t?'질주':Math.floor((s.miles||0)/3.2)+'%'
+ case 12:return s.hidden>t?'은신':s.dance>t?'난무':'암습'
+ case 13:return Math.round(thresholdV(h)*100)+'%'
+ case 14:return '독 '+teams[0].m.filter(b=>b.toxV?.end>t).length
+ case 15:return '병사 '+(s.army?.length||0)
+ case 17:return s.fused>t?'합체 '+Math.ceil(s.fused-t):!s.wolf?'소환':d(h,s.wolf)<95?'협공':'추적'
  case 1:return '분신 '+(s.copies?.length||0)
  case 2:return s.free>t?'무한':Math.floor(s.energy||0)+'%'
  case 6:return s.instant?'즉시':s.spell?'영창':s.channel>t?'회복':'+'+Math.floor(Math.min(.9,(s.mana||0)/230)*100)+'%'
@@ -58,12 +87,12 @@ function badgeV(h){
  }
 }
 let trialPageV=0
-function needV(h){return h.id===1?'먼저 분신을 소환해요':h.id===7?'먼저 냉기 3중첩으로 얼려요':'영창 중이에요'}
+function needV(h){return h.id===17?'불늑대를 먼저 소환해요':h.id===14?'독을 먼저 묻혀요':h.id===15?'병력이 없거나 정원이 찼어요':h.id===1?'먼저 분신을 소환해요':h.id===7?'먼저 냉기 3중첩으로 얼려요':'영창 중이에요'}
 function trialsV(){
  c.drawImage(landscape(),0,0,1200,660);box(0,0,1200,660,'#0b3238bb',0)
  label('몽글대전   ·   V2 전투 연습',600,63,38,'#fff3c9')
  label('레벨 6  ·  스킬 4개 개방  ·  5,000G  ·  AI 대전',600,114,21,cream)
- ;(trialPageV?[0,3,4,5,9,16]:[1,2,6,7,8,10]).forEach((id,i)=>{
+ ;[[11,12,13,14,15,17],[1,2,6,7,8,10],[0,3,4,5,9,16]][trialPageV].forEach((id,i)=>{
   const x=76+i%3*356,y=150+Math.floor(i/3)*184
   panel50(x,y,335,166);actor(id,x+54,y+68,82)
   label(heroes[id],x+208,y+36,26,'#fff5c0');label(kitsV2[id][0],x+208,y+74,21,'#a0ffda')
@@ -78,6 +107,8 @@ function trialsV(){
    if(id===3){p.has.add(0);p.atk+=24;p.has.add(1)}
   })
  })
- board51(trialPageV?'신규 영웅 6명  ›':'기존 영웅 6명  ›',219,541,370,65,()=>{trialPageV=1-trialPageV},'#307568',23)
+ board51('‹',118,541,90,65,()=>trialPageV=(trialPageV+2)%3,'#307568',27)
+ label('연습 영웅   '+(trialPageV+1)+' / 3',354,574,24,'#fff3d2')
+ board51('›',500,541,90,65,()=>trialPageV=(trialPageV+1)%3,'#307568',27)
  board51('랜덤 대전으로',611,541,370,65,()=>{reset();mode='random52'})
 }
