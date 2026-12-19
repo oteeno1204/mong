@@ -13,7 +13,7 @@ function trial(id){
 for(let id=0;id<36;id++){
  const {a,h,fire,cast,run,g}=trial(id)
  fire();run(20)
- for(const k of [0,1,2,3]){cast(k);assert(h.cd[k]>0,id+' '+k);run(5)}
+ for(const k of [0,1,2,3]){cast(k);assert(h.cd[k]>0,id+' '+k);run(18)}
  assert(a.m.every(b=>Number.isFinite(b.hp+b.x+b.y)))
  JSON.stringify(g.snapshot(seats[0],0))
 }
@@ -42,3 +42,44 @@ for(const n of [0,2,6]){
  const {g,h,cast}=trial(0);const range=g.reachV(h);cast(2);assert(g.reachV(h)>range)
 }
 console.log('V2 combat checks passed')
+{
+ const {h,fire,cast,run}=trial(1)
+ cast(1);assert.equal(h.cd[1],0)
+ for(let i=0;i<6;i++)fire()
+ assert.equal(h.v2.copies.length,1)
+ const x=h.v2.copies[0].x
+ cast(1);assert.equal(h.x,x)
+ cast(3);assert.equal(h.v2.copies.length,9)
+ run(260);assert.equal(h.v2.copies.length,0)
+}
+{
+ const {h,cast,run}=trial(2)
+ run(1);for(let i=0;i<50;i++){h.x+=5;run(1)}
+ assert.equal(h.v2.energy,100)
+ cast(0);assert.equal(h.v2.energy,0)
+ cast(3);const mp=h.mp;cast(0);assert.equal(h.mp,mp);assert.equal(h.v2.energy,100)
+}
+{
+ const {h,b,cast,run}=trial(6)
+ cast(3);run(60);assert.equal(b.hp,10000);cast(2);assert(b.hp<10000)
+ h.mp=0;cast(1);run(12);assert(h.mp>0);const mp=h.mp;h.x+=12;run(10);assert.equal(h.mp,mp)
+}
+{
+ const {h,b,cast,run}=trial(7)
+ const mp=h.mp;cast(2);assert.equal(h.mp,mp);assert.equal(h.cd[2],0)
+ cast(0);run(30);assert(b.iceV>1);const hp=b.hp;cast(2);assert.equal(b.iceV,0);assert(b.hp<hp)
+}
+{
+ const {h,a,b,g,cast}=trial(8)
+ h.mp=h.M;a.m.length=2;const z=a.m[1];z.x=876
+ g.cast(h,1,a,{x:710,y:300});cast(2);const mp=h.mp;cast(0)
+ assert(b.hp<10000&&z.hp<10000);assert.equal(h.mp,mp-48)
+}
+{
+ const {a,h,cast,run}=trial(10)
+ for(const o of a.h)o.hp=o.H
+ cast(3);run(1);assert(!h.v2.light&&!h.v2.fire)
+ h.hp-=300;cast(0);assert.equal(h.hp,h.H);assert.equal(h.v2.light,Math.min(660,h.atk*8))
+ run(1);assert(a.m.some(o=>o.echoes?.length))
+}
+console.log('Alpha 2 hero checks passed')
