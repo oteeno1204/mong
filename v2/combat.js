@@ -1,5 +1,12 @@
 // Shared simulation. Never put actor references in a hero's replicated state.
 const kitsV2={
+ 1:['쌍검','잔상','평타 6회마다 분신 생성','그림자분신|self|12초 동안 함께 싸우는 분신','자리바꾸기|blast|분신과 위치 교환 후 회복','동기화|self|6초간 분신이 내 공격 복제','천영난무|self|분신 8명이 각자 적을 추적'],
+ 2:['쾌검','납도','달려서 검기 충전 후 발도','발도|dash|검기를 모두 써서 직선 돌파','보법|dash|순간이동하며 검기 보충','정신집중|self|6초간 이동 충전량 3배','무한발도|self|7초간 검기 소모 없이 연속 발도'],
+ 6:['마력탄','대마법','마나를 쓸수록 다음 마법 강화','화염구|blast|지정 지점에 폭발과 화상','마력집중|self|3초간 멈춰서 마나 회복','영창단축|self|다음 공격 마법 즉시 발동','메테오|meteor|2.5초 영창 후 운석 낙하'],
+ 7:['얼음조각','동결','냉기 3중첩 후 쇄빙','냉기분사|fan|2초간 전방에 냉기 분사','얼음벽|blast|5초간 적을 막는 얼음벽','쇄빙|self|얼린 적만 깨뜨려 큰 피해','빙하기|self|전장 전체 일반 몬스터 빙결'],
+ 8:['전격','과전류','적 25마리마다 번개 전이 +1','번개사슬|shot|가까운 적을 따라 번개 전이','피뢰침|blast|멀리 떨어진 무리로 전이 연결','축전|self|8초간 전이마다 마나 회복','천벌|shot|최대 50마리 연쇄 타격'],
+ 10:['성스러운 망치','신성변환','실제 회복량으로 추적탄 생성','치유|aid|체력 비율이 가장 낮은 아군 회복','축복|self|8초간 평타 치유량 증가','생명공유|self|받는 회복의 35%를 동료에게 전달','천사의강림|aid|10초간 전원 치유와 신성탄 강화'],
+
  0:['대검베기','검의 숙련','5레벨마다 검 길이 +12%','회전베기|ring|주변을 한 바퀴 베기','검기방출|line|전방 관통 검기','거대한 검|self|8초간 사거리와 피해 증가','천지일섬|line|전장을 가로지르는 참격'],
  3:['멀티샷','장비공명','장비당 화살 +1, 최대 7발','속사|self|5초간 공격 속도 +80%','강화화살|self|8초간 추가 화살 피해 강화','관통촉|self|7초간 두 적 추가 관통','천개의 화살|self|10초간 화살 수 두 배'],
  4:['대형화살','연속저격','처치 시 최대 4회 즉시 재사격','정조준|self|다음 탄환 피해 3배','약점탐색|self|8초간 약한 적 우선 조준','고정사격|self|8초간 정지 시 사거리·피해 증가','사냥의시간|self|8초간 연속 저격 제한 해제'],
@@ -86,7 +93,11 @@ function basicV(h,a,m,v){
  effect(a,h,15,['#fff093','#fdfad9','#fd8444'][h.i],m)
  switch(id){
  case 0:for(const b of near(h,reachV(h)))if(arcV(h,m,b,reachV(h),.18))strike(b,s.great>t?1.55:1);break
- case 1:strike(m,.68);(m.echoes??=[]).push({at:t+.14,h,v:v*.68});break
+ case 1:
+  s.hits=(s.hits||0)+1
+  if(s.hits%6===0)cloneV(h,1,6,.54)
+  if(s.sync>t)for(const o of s.copies||[])dealV(a,h,o,m,v*.5)
+  strike(m,.68);(m.echoes??=[]).push({at:t+.14,h,v:v*.68});break
  case 2:rate(1.75);strike(m,.84);break
  case 3:{
   if(s.rapid>t)rate(1.8)
@@ -108,10 +119,10 @@ function basicV(h,a,m,v){
   }break}
  case 5:arrowV(h,m,v*.87,s.pool>t);break
  case 6: strike(m,1.5);break
- case 7: m.coldV=(m.coldV||0)+1;if(m.coldV===3){m.lock=t+2;m.coldV=0}strike(m);break
- case 8:ricochetV(h,a,m,v*.81,3+Math.floor(a.m.length/25));break
+ case 7: coldV(m,1);strike(m);break
+ case 8:lightningV(h,a,m,v*.81,3+Math.floor(a.m.length/25));break
  case 9:strike(m,1+defV(h)/55);break
- case 10:{strike(m);const b=nearest(h,a.h.filter(o=>o!==h&&!o.dead&&o.hp<o.H))||h;b.hp=Math.min(b.H,b.hp+v*.15);break}
+ case 10:{strike(m);const b=nearest(h,a.h.filter(o=>o!==h&&!o.dead&&o.hp<o.H))||h;healV(h,a,b,v*(s.bless>t?.85:.24));break}
  case 11:pierceV(a,h,h,m,104,14,v,3);break
  case 12:strike(m,(m.x-h.x)*(m.left?-1:1)>0?2:1);break
  case 13:{const b=weakest();if(!b.g&&b.hp<=.15*b.H)dealV(a,h,h,b,b.hp*5);else strike(b,1.35);break}
@@ -143,6 +154,7 @@ function castV(h,a,k,m,v){
  const s=stateV(h),id=h.id,amp=1+.08*(h.lv[k]-1)
  if(!kitsV2[id])return cast54(h,a,k,m,v)
  effect(a,h,110,cols[k],m,k)
+ if([1,2,6,7,8,10].includes(id))return secondCastV(h,a,k,m,v,amp)
  switch(id){
  case 0:
   if(k===0)for(const b of a.m){if(b.hp>0&&d(b,h)<reachV(h)*1.42)dealV(a,h,h,b,v*2.7)}
@@ -167,6 +179,7 @@ function castV(h,a,k,m,v){
 function tickV(h,a,dt){
  if(h.dead)return
  const s=stateV(h)
+ secondTickV(h,a,s,dt)
  if(d(s,h)>.05){s.still=t;s.x=h.x;s.y=h.y}
  if(s.shots.length)flyV(h,a,s,dt)
  if(h.id===24)s.heat=Math.max(0,s.heat-dt*11)
@@ -184,4 +197,157 @@ function reflectV(a,h,m){
  const s=stateV(h),before=m.hp
  dealV(a,h,h,m,(h.atk*.72+defV(h)*2.1)*(s.absolute>t?3:1))
  if(s.drain>t)h.hp=Math.min(h.H,h.hp+(before-Math.max(0,m.hp))*.085)
+}
+
+function cloneV(h,count,duration,power){
+ const list=stateV(h).copies??=[]
+ for(let i=0;i<count;i++){
+  const angle=i*2*Math.PI/count+t
+  list.push({x:cap(h.x+39*Math.cos(angle),36,1164),y:cap(h.y+39*Math.sin(angle),103,514),end:t+duration,at:t+.1,power})
+ }
+ if(list.length>12)list.splice(0,list.length-12)
+}
+function coldV(b,n){
+ if(b.hp<=0)return
+ b.chill=t+3;b.coldV=(b.coldV||0)+n
+ if(b.coldV>=3){b.coldV=0;b.iceV=t+(b.g===3?.5:3);b.lock=Math.max(b.lock||0,b.iceV)}
+}
+function lightningV(h,a,m,v,count){
+ let s=stateV(h),from=h,b=m,used=new Set(),rods=(s.rods||[]).filter(o=>o.end>t)
+ while(b&&used.size<count){
+  used.add(b);dealV(a,h,from,b,v,'snow')
+  if(s.cell>t&&used.size>1)h.mp=Math.min(h.M,h.mp+2)
+  from=b
+  const pool=a.m.filter(x=>x.hp>0&&!used.has(x))
+  b=nearest(from,pool)
+  if(b&&d(from,b)>155){
+   b=null
+   const rod=rods.find(o=>d(from,o)<215&&pool.some(z=>d(o,z)<215))
+   if(rod){trace53(h,from,rod,'snow');rods=rods.filter(o=>o!==rod);from=rod;b=nearest(rod,pool)}
+  }
+ }
+}
+function healV(h,a,b,n){
+ if(!b||b.dead||h.dead)return
+ const amount=Math.min(n,b.H-b.hp)
+ if(amount<=0)return
+ b.hp+=amount
+ trace53(h,h,b,'heal')
+ const s=stateV(h)
+ s.light=Math.min(h.atk*8,(s.light||0)+amount*(s.angel>t?2.2:1.15))
+ if(b===h)shareV(h,a,amount)
+}
+function shareV(h,a,n){
+ if(h.id===10&&h.v2?.share>t&&n>0)for(const b of a.h)if(b!==h)healV(h,a,b,n*.35)
+}
+function allowV(h,a,k){
+ const s=h.v2||{}
+ if(h.id===1&&k===1)return s.copies?.some(o=>o.end>t)
+ if(h.id===6&&s.spell&&k!==2)return false
+ if(h.id===7&&k===2)return a.m.some(b=>b.hp>0&&b.iceV>t)
+ return true
+}
+function costV(h,k){
+ if(h.id===6&&k===1||h.id===2&&k===0&&h.v2?.free>t)return 0
+ return costTable[h.i][k]*(h.has.has(13)?.8:1)
+}
+function impactV(h,a,s){
+ const o=s.spell
+ if(!o)return
+ for(const b of a.m)if(b.hp>0&&d(o,b)<o.r){
+  dealV(a,h,o,b,o.v,'wolf');b.owner=h;b.burn=t+4
+ }
+ trace53(h,o,o,'pop');s.spell=null
+}
+function secondCastV(h,a,k,m,v,amp){
+ const s=stateV(h)
+ switch(h.id){
+ case 1:
+  if(!k)cloneV(h,1,12,.75*amp)
+  if(k===1){
+   const o=s.copies.filter(z=>z.end>t).sort((u,w)=>d(u,m)-d(w,m))[0]
+   const x=h.x,y=h.y;trace53(h,h,o);h.x=o.x;h.y=o.y;o.x=x;o.y=y;h.goal=null;h.hp=Math.min(h.H,h.hp+h.H*.14*amp)
+  }
+  if(k===2)s.sync=t+6*amp
+  if(k===3)cloneV(h,8,8*amp,.62)
+  break
+ case 2:{
+  if(k===2){s.focusMove=t+6*amp;break}
+  if(k===3){s.free=t+7;h.cd[0]=t;s.energy=100;break}
+  const dx=m.x-h.x,dy=m.y-h.y,D=d(h,m)||1
+  if(!k){
+   pierceV(a,h,h,m,158,36,v*(1.7+(s.energy||0)*.055))
+   if(s.free>t){h.cd[0]=t+.42;h.lastCD[0]=.42}else s.energy=0
+  }else{s.energy=Math.min(100,(s.energy||0)+40*amp);trace53(h,h,m)}
+  move(h,dx,dy,k?Math.min(158,D):158);h.goal=null;s.x=h.x;s.y=h.y
+  break}
+ case 6:
+  if(k===1){s.channel=t+3;s.rest=amp;s.cx=h.x;s.cy=h.y}
+  if(k===2){if(s.spell)impactV(h,a,s);else s.instant=true}
+  if(k===0||k===3){
+   const delay=s.instant?0:k?2.5:.35
+   s.spell={x:m.x,y:m.y,r:k?165:80,v:v*(k?13:3.1)*(1+Math.min(.9,(s.mana||0)/230)),at:t+delay,delay}
+   s.instant=false;s.mana=0
+   if(!delay)impactV(h,a,s)
+  }
+  s.mana=(s.mana||0)+costV(h,k)
+  break
+ case 7:
+  if(!k)s.jet={dx:m.x-h.x,dy:m.y-h.y,next:t,end:t+2,v}
+  if(k===1)s.wall={x:m.x,y:m.y,vertical:Math.abs(m.x-h.x)>=Math.abs(m.y-h.y),end:t+5*amp}
+  if(k===2)for(const b of a.m)if(b.hp>0&&b.iceV>t){if(b.lock===b.iceV)b.lock=0;b.iceV=0;b.chill=0;dealV(a,h,h,b,v*6.5,'snow')}
+  if(k===3)for(const b of a.m)if(!b.g)coldV(b,3)
+  break
+ case 8:
+  if(k===1){const list=s.rods??=[];list.push({x:m.x,y:m.y,end:t+18*amp});if(list.length>3)list.shift()}
+  else if(k===2)s.cell=t+8*amp
+  else lightningV(h,a,m,v*(k?4:2.2),k?50:6+Math.floor(a.m.length/25))
+  break
+ case 10:
+  if(!k){const b=a.h.filter(z=>!z.dead).sort((x,y)=>x.hp/x.H-y.hp/y.H)[0];healV(h,a,b,b.H*.21*amp)}
+  if(k===1)s.bless=t+8*amp
+  if(k===2)s.share=t+8*amp
+  if(k===3){s.angel=t+10;s.pulse=t;s.grace=amp}
+  break
+ }
+}
+function secondTickV(h,a,s,dt){
+ if(s.copies){
+  s.copies=s.copies.filter(o=>o.end>t)
+  const taken=new Set()
+  for(const o of s.copies){
+   const b=nearest(o,a.m.filter(z=>!taken.has(z)&&d(z,h)<355))||nearest(h,a.m)
+   if(!b||d(b,h)>355){move(o,h.x-o.x,h.y-o.y,dt*200);continue}
+   taken.add(b);o.flip=b.x<o.x
+   if(d(o,b)>48)move(o,b.x-o.x,b.y-o.y,dt*230)
+   else if(o.at<=t){o.at=t+.8;dealV(a,h,o,b,h.atk*o.power)}
+  }
+ }
+ if(h.id===2)s.energy=Math.min(100,(s.energy||0)+Math.min(350*dt,d(s,h))*(s.focusMove>t?1.2:.4))
+ if(s.channel>t){
+  if(Math.hypot(h.x-s.cx,h.y-s.cy)>3)s.channel=0
+  else h.mp=Math.min(h.M,h.mp+dt*h.M*.18*s.rest)
+ }
+ if(s.spell&&s.spell.at<=t)impactV(h,a,s)
+ const j=s.jet
+ if(j&&j.end>t&&j.next<=t){
+  j.next=t+.37
+  for(const b of a.m)if(b.hp>0&&arcV(h,{x:h.x+j.dx,y:h.y+j.dy},b,215,.78)){coldV(b,1);dealV(a,h,h,b,j.v*.42,'snow')}
+ }
+ if(h.id===10){
+  if(s.angel>t&&s.pulse<=t){s.pulse=t+1;for(const b of a.h)healV(h,a,b,b.H*.038*s.grace)}
+  if(s.light>0&&!(s.fire>t)){
+   const b=nearest(h,a.m)
+   if(b&&d(h,b)<360){
+    const value=Math.min(h.atk*3,s.light);s.light-=value;s.fire=t+.22
+    trace53(h,h,b,'star');(b.echoes??=[]).push({at:t+d(b,h)/550,h,v:value})
+   }
+  }
+ }
+}
+function blockV(m,oldX,oldY,wall){
+ if(!wall||m.g===3)return
+ const axis=wall.vertical?'x':'y',other=wall.vertical?'y':'x'
+ if(Math.abs(m[other]-wall[other])>88||Math.abs(m[axis]-wall[axis])>11)return
+ m[axis]=cap(wall[axis]+((wall.vertical?oldX:oldY)<wall[axis]?-11:11),wall.vertical?36:103,wall.vertical?1164:514)
 }
