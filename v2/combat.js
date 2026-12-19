@@ -1,5 +1,12 @@
 // Shared simulation. Never put actor references in a hero's replicated state.
 const kitsV2={
+ 30:['씨앗탄','자연성장','씨앗을 키워 식물 군락 만들기','식인식물|blast|일반 적을 삼키는 식물 심기','물주기|blast|주변 씨앗의 성장을 3초 단축','비료|blast|근처 식물의 수명과 공격 속도 증가','세계수|self|모든 식물 즉시 성장 및 강화'],
+ 31:['야생공격','야생본능','다른 모습으로 변신하면 체력 회복','곰 변신|self|방어력이 높은 근접 강타','표범 변신|self|빠른 발과 연속 발톱 공격','독수리 변신|self|날아다니며 먼 적에게 깃털 발사','키메라|self|12초간 세 동물의 장점 결합'],
+ 32:['장미채찍','가시길','달리며 가시를 깔고 적 유인','질주|self|5초간 이동 속도 증가','유혹의향기|self|6초간 주변 적의 시선을 끌기','맹독가시|self|8초간 가시가 지속 중독 부여','장미정원|self|12초간 가시길 유지'],
+ 33:['황금코인','자본의힘','보유 500G마다 피해 6% 증가','황금변환|shot|표식이 있는 적 처치 시 추가 골드','투자|self|500G 투자 · 12초 뒤 650G 회수','매수|shot|150G로 일반 적을 12초간 고용','돈의비|self|보유 골드에 비례한 동전 탄막'],
+ 34:['자석탄','자력','반대 극을 만나게 해 충돌 유도','N극 방출|fan|전방의 적에게 N극 부여','S극 방출|blast|지정 위치에 S극 부여','극성반전|blast|선택 범위 안의 극성을 뒤집음','초전자석|self|8초간 전장 전체의 자력 강화'],
+ 35:['수상한약병','행운','약병을 눌러 사용 · 두 병은 농축','제조|self|무작위 물약 한 병 제조','재추첨|self|마지막 물약의 효과를 다시 뽑기','농축|self|마지막 두 병을 모아 등급 상승','대성공|self|최고 등급 물약 세 병 제조'],
+
  24:['기관총','예열','멈춰서 연사하고 과열 전에 냉각','냉각|self|열과 과열 대기시간 제거','철갑탄|self|7초간 관통탄으로 변경','거치대|self|6초간 고정 사격 · 다시 눌러 해제','무한탄창|self|10초간 과열 없이 최대 연사'],
  25:['점착탄','불안정화약','최대 5초 숙성 후 직접 기폭','기폭|self|부착한 폭탄을 모두 터뜨림','시한폭탄|shot|3초 뒤 자동 폭발하는 대형 폭탄','화약전달|self|10초간 처치된 적의 폭탄 이전','연쇄폭발|self|10초간 폭발에 맞은 적에게 추가 폭탄'],
  26:['렌치','기술개발','같은 포탑에 다시 설치해 강화','기관포탑|blast|자동 사격 · 같은 위치 강화 500G부터','미사일포탑|blast|추적 포격 · 같은 위치 강화 500G부터','회수|blast|포탑 회수 후 같은 종류로 재배치','전력과부하|self|10초간 포탑 사격 속도 3배'],
@@ -42,12 +49,14 @@ for(const [id,kit] of Object.entries(kitsV2)){
 function stateV(h){return h.v2??={x:h.x,y:h.y,still:t,food:0,series:0,shots:[],heat:0,combo:0}}
 function countV(h){return (1+Math.min(6,h.has.size))*(h.v2?.double>t?2:1)}
 function rankV(h){const s=stateV(h);return s.ancient>t?4:1+[6,20,45].filter(n=>s.food>=n).length}
-function defV(h){return h.def*(h.v2?.iron>t?2:1)+(h.v2?.hide>t?sizeV(h)*40:0)}
+function defV(h){return (h.id===31&&[1,4].includes(formV(h))?55:0)+h.def*(h.v2?.iron>t?2:1)+(h.v2?.hide>t?sizeV(h)*40:0)}
 function reachV(h){
  const s=stateV(h)
  if(h.id===0)return 85*(1+.12*Math.floor(h.l/5))*(s.great>t?1.65:1)
  if(h.id===4)return s.post>t&&t-s.still>.45?390:280
  if(h.id===24&&s.mount>t)return 340
+ if(h.id===31)return [70,93,75,280,280][formV(h)]
+ if(h.id===32)return 170
  if(h.id===20)return 72*sizeV(h)
  return [67,214,190][h.i]
 }
@@ -160,18 +169,15 @@ function basicV(h,a,m,v){
   break
  case 18:case 19:case 20:case 21:case 22:case 23:fourthBasicV(h,a,m,v);break
  case 24:case 25:case 26:case 27:case 28:case 29:fifthBasicV(h,a,m,v);break
- case 30:if(Math.random()<.22){pet53(h,'star',0,v*.55,1,5);Object.assign(h.pets53.at(-1),{fixed:115,x:m.x,y:m.y})}strike(m);break
- case 31:rate(h.drain>t?2:1);strike(m,h.drain>t?.85:1.33);break
- case 32:move(m,h.x-m.x,h.y-m.y,36);strike(m);break
- case 33:strike(m,1+Math.min(1.2,Math.floor(h.gold/500)*.06));break
- case 34:{s.pole=!s.pole;m.poleV=s.pole?1:-1;const b=nearest(m,near(m,180).filter(z=>z.poleV===-m.poleV));if(b){move(b,m.x-b.x,m.y-b.y,150);strike(b);strike(m,.7)}strike(m);break}
- case 35:resolveSkill(a,h,m,v*1.16,['freeze','burn','mark','echo'][Math.floor(Math.random()*4)],m,0,0);break
+ case 30:case 31:case 32:case 33:case 34:case 35:sixthBasicV(h,a,m,v);break
+
  }
 }
 function castV(h,a,k,m,v){
  const s=stateV(h),id=h.id,amp=1+.08*(h.lv[k]-1)
  if(!kitsV2[id])return cast54(h,a,k,m,v)
  effect(a,h,110,cols[k],m,k)
+ if(id>=30)return sixthCastV(h,a,k,m,v,amp)
  if(id>=24&&id<=29)return fifthCastV(h,a,k,m,v,amp)
  if(id>=18&&id<=23)return fourthCastV(h,a,k,m,v,amp)
  if([11,12,13,14,15,17].includes(id))return thirdCastV(h,a,k,m,v,amp)
@@ -203,6 +209,7 @@ function tickV(h,a,dt){
  secondTickV(h,a,s,dt)
  thirdTickV(h,a,s,dt)
  if(h.id>=18&&h.id<=23)fourthTickV(h,a,s,dt)
+ if(h.id>=30)sixthTickV(h,a,s,dt)
  if(h.id>=24&&h.id<=29)fifthTickV(h,a,s,dt)
  if(d(s,h)>.05){s.still=t;s.x=h.x;s.y=h.y}
  if(s.shots.length)flyV(h,a,s,dt)
@@ -266,6 +273,7 @@ function shareV(h,a,n){
 }
 function allowV(h,a,k){
  const s=h.v2||{}
+ if(h.id>=30)return sixthReadyV(h,a,k)
  if(h.id>=24&&h.id<=29)return fifthReadyV(h,a,k)
  if(h.id>=18&&h.id<=23)return canFourthV(h,a,k)
  if(h.id===14&&k===2)return a.m.some(b=>b.hp>0&&b.toxV?.end>t)
@@ -280,6 +288,7 @@ function allowV(h,a,k){
  return true
 }
 function costV(h,k){
+ if(h.id===35&&h.v2?.freeBrew>t)return 0
  if(h.id===24&&k===2&&h.v2?.mount>t||h.id===26&&k===2)return 0
  if(h.id===23&&k===1)return 0
  if(h.id===6&&k===1||h.id===2&&k===0&&h.v2?.free>t)return 0
@@ -423,6 +432,7 @@ function spreadV(a,h,m){
  }
 }
 function slainV(a,h,m){
+ if(h.id===33&&m.coinV>t)h.gold+=65
  if(m.bombV?.length){
   const owner=a.h.find(z=>z.id===25&&!z.dead&&z.v2?.pass>t)
   if(owner){
@@ -565,6 +575,7 @@ function thirdTickV(h,a,s,dt){
 }
 function rideSpeedV(h){
  const s=h.v2
+ if(h.id===31)return [1,.94,1.55,1.28,1.55][formV(h)]
  if(h.id!==11||!s)return 1
  return s.rush>t?2.25:s.boost>t?1.2+Math.min(.7,(t-s.accelStart)*.27):1
 }
@@ -760,6 +771,7 @@ function rootedV(h){
  return h.id===24&&s?.mount>t||chargingV(h)&&!(s.flow>t)
 }
 function fifthRangeV(h,k){
+ if(h.id===34&&!k)return 230
  if(h.id===28&&!k)return 180+280*chargeV(h)
  if(h.id===29)return [115,360,85,470][k]
  if(h.id===26)return 255
@@ -769,6 +781,11 @@ function closestTowerV(s,m){
  return (s.towers||[]).filter(o=>d(o,m)<38).sort((x,y)=>d(x,m)-d(y,m))[0]
 }
 function aimFifthV(h,a,k,manual){
+ if(h.id===30&&(k===1||k===2)){
+  const plants=(h.v2?.garden||[]).filter(o=>o.end>t)
+  const aim=point53(h,k,manual||plants.at(-1)||h)
+  return plants.some(o=>d(o,aim)<=140)?aim:null
+ }
  const s=h.v2||{}
  if(h.id===26&&k<3){
   // A tap only places a free tower. Dragging onto a tower explicitly buys an upgrade.
@@ -995,5 +1012,210 @@ function fifthTickV(h,a,s,dt){
    }
    if(f.remain<=0||Math.hypot(b.x-x,b.y-y)<.01){b.flightV=null;dealV(a,h,h,b,f.power)}
   }
+ }
+}
+
+// Alpha 6. Each player owns their garden, trail, investment and bottles.
+const formsV=['사람','곰','표범','독수리','키메라']
+const brewsV=['화염','빙결','복제','거대화','마나','황금']
+const shadesV=['#f76539','#5ec5ff','#c98aff','#ff9fb9','#7be3b9','#ffd45e']
+function formV(h){const s=h.v2;return s?.chimera>t?4:s?.form||0}
+function capitalV(h){return Math.min(20,Math.floor(h.gold/500))}
+function growV(h,o,mouth){
+ const list=stateV(h).garden??=[]
+ if(list.length>=14){
+  const i=list.findIndex(z=>!z.mouth)
+  if(i<0&&!mouth)return
+  list.splice(i<0?0:i,1)
+ }
+ list.push({x:o.x,y:o.y,mouth,ready:t+(mouth?2:4),end:t+22,at:t})
+}
+function brewV(s,grade,avoid=-1){
+ const bag=s.bag??=[]
+ if(bag.length>=6)return
+ if(!grade){
+  const roll=Math.random()+(s.luck||0)*.12
+  grade=roll>.94?3:roll>.62?2:1
+  s.luck=grade===1?(s.luck||0)+1:0
+ }
+ const n=Math.floor(Math.random()*(avoid<0?6:5))
+ bag.push({kind:n>=avoid&&avoid>=0?n+1:n,grade,id:s.seq=(s.seq||0)+1})
+}
+function useBrewV(h,a,i,id){
+ if(h.id!==35||h.dead||mode!=='play'||!Number.isInteger(i))return false
+ const s=stateV(h),o=s.bag?.[i]
+ if(!o||o.id!==id||s.drink>t)return false
+ const n=o.grade
+ s.bag.splice(i,1);s.drink=t+.35;s.lastBrew=o.kind;s.brewFlash=t+1
+ switch(o.kind){
+ case 0:for(const b of a.m)if(b.hp>0&&d(h,b)<160+25*n){b.owner=h;b.burn=t+4;dealV(a,h,h,b,h.atk*(1.5+n),'wolf')}break
+ case 1:for(const b of a.m)if(b.hp>0&&d(h,b)<220+35*n)b.lock=Math.max(b.lock||0,t+(b.g===3?.5:1+n));break
+ case 2:cloneV(h,n,7,.7);break
+ case 3:s.large=t+4+2*n;break
+ case 4:h.mp=Math.min(h.M,h.mp+h.M*.22*n);s.freeBrew=t+2*n;break
+ case 5:h.gold+=125*n;break
+ }
+ return true
+}
+function sixthReadyV(h,a,k){
+ const s=h.v2||{}
+ switch(h.id){
+ case 30:return !k||s.garden?.some(o=>o.end>t)
+ case 31:return k===3||formV(h)!==k+1&&formV(h)!==4
+ case 33:return k===1?h.gold>=500&&!s.invest:k===2?h.gold>=150:true
+ case 35:{
+  const n=s.bag?.length||0
+  return [n<6,n>0,n>=2,n<=3][k]
+ }
+ default:return true
+ }
+}
+function sixthBasicV(h,a,m,v){
+ const s=stateV(h)
+ switch(h.id){
+ case 30:
+  if(Math.random()<.25)growV(h,m,false)
+  dealV(a,h,h,m,v,'heal');break
+ case 31:{
+  const f=formV(h)
+  if(f===2||f===4)h.aa=t+(h.aa-t)/1.95
+  if(f===3||f===4)trace53(h,h,m,'snow')
+  dealV(a,h,h,m,v*[1,2.05,.9,1.3,2.05][f])
+  break}
+ case 32:
+  if(m.g!==3)move(m,h.x-m.x,h.y-m.y,Math.min(42,Math.max(0,d(h,m)-38)))
+  dealV(a,h,h,m,v,'heal');break
+ case 33:dealV(a,h,h,m,v*(1+capitalV(h)*.06),'star');break
+ case 34:
+  s.pole=!s.pole
+  setPoleV(m,s.pole?1:-1)
+  dealV(a,h,h,m,v,m.poleV===1?'wolf':'snow');break
+ case 35:resolveSkill(a,h,m,v*(s.large>t?2.1:1.16),['freeze','burn','mark','echo'][Math.floor(Math.random()*4)],m,0,0);break
+ }
+}
+function setPoleV(b,sign){b.poleV=sign;b.magnetEndV=t+7}
+function sixthCastV(h,a,k,m,v,amp){
+ const s=stateV(h)
+ switch(h.id){
+ case 30:
+  if(!k)growV(h,m,true)
+  else for(const o of s.garden)if(k===3||d(o,m)<=140){
+   if(k===1)o.ready-=3*amp
+   if(k===2){o.fed=t+9*amp;o.end+=6}
+   if(k===3){o.ready=t;o.tree=t+10*amp;o.end=Math.max(o.end,o.tree)}
+   trace53(h,h,o,'heal')
+  }
+  break
+ case 31:
+  h.hp=Math.min(h.H,h.hp+h.H*.075*amp)
+  if(k===3)s.chimera=t+12*amp
+  else s.form=k+1
+  break
+ case 32:
+  if(!k)h.sprint=t+5*amp
+  if(k===1)s.scent=t+6*amp
+  if(k===2)s.thornPoison=t+8*amp
+  if(k===3){s.rose=t+12*amp;for(const o of s.path||[])o.end=Math.max(o.end,s.rose)}
+  break
+ case 33:
+  if(!k){m.coinV=t+7;dealV(a,h,h,m,3*v*(1+capitalV(h)*.06),'star')}
+  if(k===1){h.gold-=500;s.invest=t+12}
+  if(k===2){
+   h.gold-=150
+   ;(s.hired??=[]).push({x:m.x,y:m.y,end:t+12*amp,at:t,g:0,left:m.left,r:m.r||0,born:t-1,side:a.side})
+   m.hp=0
+  }
+  if(k===3){s.coins=8+capitalV(h);s.coinPower=v*1.45;s.coinAt=t}
+  break
+ case 34:
+  if(k===3){s.magnet=t+8*amp;break}
+  for(const b of a.m)if(b.hp>0&&(k?d(m,b)<=105:arcV(h,m,b,230,.65))){
+   if(k===2&&!(b.magnetEndV>t))continue
+   setPoleV(b,k===2?-b.poleV:k?-1:1)
+   trace53(h,h,b,b.poleV===1?'wolf':'snow')
+  }
+  break
+ case 35:
+  if(!k)brewV(s)
+  if(k===1){const o=s.bag.pop();brewV(s,o.grade,o.kind)}
+  if(k===2){const [x,y]=s.bag.splice(-2);brewV(s,Math.min(3,1+Math.max(x.grade,y.grade)))}
+  if(k===3)for(let i=0;i<3;i++)brewV(s,3)
+  break
+ }
+}
+function tickGardenV(h,a,s){
+ s.garden=s.garden.filter(o=>o.end>t)
+ for(const o of s.garden){
+  if(o.ready>t||o.at>t)continue
+  const b=nearest(o,a.m)
+  if(!b||d(o,b)>(o.mouth?95:165)){o.at=t+.18;continue}
+  o.at=t+(o.mouth?2.65:1.1)*(o.fed>t?.62:1)*(o.tree>t?.65:1)
+  const bite=o.mouth&&!b.g
+  dealV(a,h,o,b,bite?b.hp*5:h.atk*(o.mouth?1.5:.68)*(o.tree>t?2:1),'heal')
+ }
+}
+function tickTrailV(h,a,s){
+ const list=s.path??=[]
+ if(d(s,h)>.1&&(!list.length||d(h,list.at(-1))>=15)){
+  list.push({x:h.x,y:h.y,end:Math.max(t+5,s.rose||0)})
+  if(list.length>230)list.shift()
+ }
+ if(s.pathAt>t)return
+ s.pathAt=t+.16;s.path=list.filter(o=>o.end>t)
+ for(const b of a.m)if(b.hp>0){
+  if(s.scent>t&&d(b,h)<245&&b.g!==3)b.lureV=t+.4
+  if(!(b.briarV>t)&&s.path.some(o=>Math.abs(o.x-b.x)<26&&d(o,b)<26)){
+   b.briarV=t+.54
+   if(s.thornPoison>t){b.burn=t+4;b.owner=h}
+   hit(a,h,b,h.atk*1.15)
+  }
+ }
+}
+function tickPolesV(h,a,s){
+ if(s.pairAt>t)return
+ s.pairAt=t+.1
+ const strong=s.magnet>t,neg=[]
+ for(const b of a.m){
+  if(!(b.magnetEndV>t))b.poleV=0
+  if(b.hp>0&&b.poleV===-1)neg.push(b)
+ }
+ for(const b of a.m){
+  if(!neg.length)break
+  if(b.hp<=0||b.poleV!==1)continue
+  const z=nearest(b,neg)
+  if(!z||(!strong&&d(z,b)>245))continue
+  neg.splice(neg.indexOf(z),1)
+  const step=Math.min(d(z,b)*.5,strong?68:22),dx=z.x-b.x,dy=z.y-b.y
+  if(b.g!==3)move(b,dx,dy,step)
+  if(z.g!==3)move(z,-dx,-dy,step)
+  trace53(h,b,z,'snow')
+  if(d(z,b)<33){
+   b.poleV=z.poleV=0;b.magnetEndV=z.magnetEndV=0
+   for(const o of [b,z])dealV(a,h,o,o,h.atk*(strong?5.4:2.85),'pop')
+  }
+ }
+}
+function sixthTickV(h,a,s,dt){
+ if(h.id===30&&s.garden)tickGardenV(h,a,s)
+ if(h.id===32)tickTrailV(h,a,s)
+ if(h.id===33){
+  if(s.coins>0&&s.coinAt<=t){
+   const b=nearest(h,a.m)
+   if(b){s.coins--;s.coinAt=t+.08;dealV(a,h,h,b,s.coinPower,'star')}
+  }
+  if(s.hired){
+   s.hired=s.hired.filter(o=>o.end>t)
+   for(const o of s.hired){
+    const b=nearest(o,a.m)
+    if(!b)continue
+    o.left=b.x<o.x
+    if(d(o,b)>34)move(o,b.x-o.x,b.y-o.y,dt*185)
+    else if(o.at<=t){o.at=t+.7;dealV(a,h,o,b,h.atk*.95,'star')}
+   }
+  }
+ }
+ if(h.id===34)tickPolesV(h,a,s)
+ if(h.id===35&&s.bag?.length&&isCPU(h)&&!(s.autoAt>t)){
+  s.autoAt=t+2.5;useBrewV(h,a,0,s.bag[0].id)
  }
 }
