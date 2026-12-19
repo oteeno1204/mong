@@ -34,8 +34,33 @@ for(const file of ['game.cjs','Mongle-2.5D-v23.html']){
  edit('let grid=new Map()\nfor(let m of a.m){if(m.hp<=0)continue','let grid=new Map(),iceWallV=a.h.find(o=>!o.dead&&o.v2?.wall?.end>t)?.v2.wall\nfor(let m of a.m){if(m.hp<=0)continue;const oldVX=m.x,oldVY=m.y')
  edit('grid.set(key,m)}','grid.set(key,m);if(iceWallV)blockV(m,oldVX,oldVY,iceWallV)}')
  if(file.endsWith('.cjs'))edit('...(b.gold41?[1]:[])','...(b.toxV?.end>t||b.markV>t||b.linkV>t?[b.gold41?1:0,b.iceV,b.toxV?.end,b.markV,b.linkV]:b.iceV>t?[b.gold41?1:0,b.iceV]:b.gold41?[1]:[])')
+ edit('function range53(h,k){','function range53(h,k){\n const extraRange=fifthRangeV(h,k);if(extraRange)return extraRange')
+ edit('if(!allowV(h,a,k))return null','if(!allowV(h,a,k))return null;const specialTarget=aimFifthV(h,a,k,manual);if(specialTarget!==undefined)return specialTarget')
+ edit('let m=nearest(h,a.m),R=reachV(h)', 'let m=nearest(h,h.id===29?a.m.filter(z=>!z.heldV&&!z.flightV):a.m),R=reachV(h)')
+ edit('if(m&&dist<=R&&t>=h.aa&&m.hp>0){','if(m&&dist<=R&&t>=h.aa&&m.hp>0&&!(h.v2?.over>t)){')
+ edit('function move(o,x,y,s){','function move(o,x,y,s){if(o.lv&&rootedV(o))return;')
+ edit('if(m.lock>t||!h||m.hp<=0)continue','if(m.lock>t||!h||m.hp<=0||m.heldV||m.flightV)continue')
+ edit('h.deaths++;expireHealthV(h,true);',`h.deaths++;expireHealthV(h,true);
+ if(h.id===29)for(const b of a.m){b.heldV=false;b.flightV=null}
+ if(h.id===25)for(const b of a.m)b.bombV=[]
+ const oldTurrets=h.id===26?{towers:h.v2?.towers,reserve:h.v2?.reserve}:{};`)
+ edit('Object.assign(stateV(h),{food,feast,souls})','Object.assign(stateV(h),oldTurrets,{food,feast,souls})')
+ if(file.endsWith('.cjs')){
+  edit("if(op==='cast'&&k<4)cast(h,k,a,point)",`if(op==='charge'&&k===0)beginChargeV(h)
+ if(op==='cancelCharge'&&h.id===28)stateV(h).charging=null
+ if(op==='cast'&&k<4){cast(h,k,a,point);if(h.id===28&&!k)stateV(h).charging=null}`)
+  edit('...(b.toxV?.end>t||','...(b.bombV?.length||b.heldV?[b.gold41?1:0,b.iceV,b.toxV?.end,b.markV,b.linkV,b.bombV?.length,b.heldV]:b.toxV?.end>t||')
+ }
  if(file.endsWith('html')){
   edit('angle,flash,gold41])=>({gold41,side:', 'angle,flash,gold41,iceV,toxEnd,markV,linkV])=>({gold41,linkV,iceV,toxV:toxEnd?{end:toxEnd}:null,markV,side:')
+  edit('toxEnd,markV,linkV])=>({gold41,linkV','toxEnd,markV,linkV,numBombs,heldV])=>({gold41,heldV,bombV:numBombs?{length:numBombs}:null,linkV')
+  edit('aim={k,id,x,y,sx:x,sy:y,drag:false}',"aim={k,id,x,y,sx:x,sy:y,drag:false};if(p.id===28&&!k){beginChargeV(p);if(live)sendMove('charge',0)}")
+  edit('function target(q){', 'function target(q){if(p.id===26&&!q.drag)return null;if(p.id===29&&!q.drag&&q.k)return nearest(p,teams[0].m.filter(z=>!z.heldV))')
+  edit('if(!cancelled(q)&&shop<0)cast(p,q.k,teams[0],target(q))','if(!cancelled(q)&&shop<0)cast(p,q.k,teams[0],target(q));clearChargeV(q)')
+  edit('if(aim&&aim.id===e.pointerId)aim=null;', 'if(aim&&aim.id===e.pointerId){clearChargeV(aim);aim=null};')
+  edit('if(p.dead||mode!=="play"||shop>=0)aim=null;', 'if(p.dead||mode!=="play"||shop>=0){clearChargeV(aim);aim=null};')
+  edit("!e.repeat)cast(p,+e.key-1,teams[0]);","!e.repeat){if(p.id===28&&e.key==='1')beginAim(0,650,595,-28);else cast(p,+e.key-1,teams[0])}")
+  edit('window.onkeyup=e=>keys[e.key.toLowerCase()]=0','window.onkeyup=e=>{keys[e.key.toLowerCase()]=0;if(e.key==="1"&&aim?.id===-28){if(mode==="play"&&!p.dead)cast(p,0,teams[0]);clearChargeV(aim);aim=null}}')
   edit("!m?'사거리 안에 대상이 없어요':ability.name","!m?(!allowV(p,teams[0],k)?needV(p):'사거리 안에 대상이 없어요'):ability.name")
 
   edit('const title=titleOf(p.id,k)','const title=skillV(p,k).name')
@@ -43,15 +68,19 @@ for(const file of ['game.cjs','Mongle-2.5D-v23.html']){
   edit('let top=y-(h===p?62:54)-cap','let top=y-(h===p?62:54)-(h.id===20?(sizeV(h)-1)*(h===p?62:54):0)-cap')
   edit('doll(h,x,y);c.restore();heal48(h)', 'if(h.v2?.hidden>t)c.globalAlpha*=.46;if(h.id===20){const f=sizeV(h);c.translate(x,y+17);c.scale(f,f);c.translate(-x,-y-17)}doll(h,x,y);c.restore();heal48(h)')
   edit('wool(m,x,y,s);c.restore();if(m.lock>t)',"wool(m,x,y,s);c.restore();if(m.toxV?.end>t)dot(x,y-16,5,'#a0ff38');if(m.markV>t)label('◆',x,y-20,16,'#cc1656');if(m.lock>t)")
+  edit("if(m.toxV?.end>t)dot", "if(m.bombV?.length){dot(x,y-22,10,'#9c2836');label(m.bombV.length,x,y-22,13,'#fff3aa')}if(m.toxV?.end>t)dot")
+  edit("ability.name+'  ·  '+ability.desc", "aimCaptionV(p,k,m,ability)")
+  edit("!m?(!allowV(p,teams[0],k)?needV(p):'사거리 안에 대상이 없어요')","!m?(!allowV(p,teams[0],k)||p.id===26?needV(p):'사거리 안에 대상이 없어요')")
   edit("const hues53={star:", "const hues53={toxin:'#8aff42',star:")
   s=s.replaceAll('p.mp<costTable[p.i][k]*(p.has.has(13)?.8:1)','p.mp<costV(p,k)')
   edit('if(!pick53(p,teams[0],k,manual))','if(!allowV(p,teams[0],k)){say(needV(p));return}if(!pick53(p,teams[0],k,manual))')
-  edit("!m?'대상이 없어요':''","!m?(!allowV(h,a,k)?needV(h):'대상이 없어요'):''")
+  edit("!m?'대상이 없어요':''","!m?(!allowV(h,a,k)||h.id===26?needV(h):'대상이 없어요'):''")
 
   edit("btn('계속하기',785,469,", "if(!live)btn('V2 연습 영웅 변경',458,549,284,51,()=>{reset();panel='';mode='trialV'},'#246575',18);btn('계속하기',785,469,")
   edit('c.save();world();c.translate(p.x,p.y);c.rotate(Math.atan2(o.y-p.y,o.x-p.x));c.beginPath()',`const breath=p.id===16&&k===2,origin=breath&&p.v2?.dragon||p
  c.save();world();c.translate(origin.x,origin.y);c.rotate(Math.atan2(o.y-origin.y,o.x-origin.x));c.beginPath()`)
   edit("const w=type==='dash'?36:25;c.rect(0,-w,r,w*2)","const w=p.id===0&&k===3?72:type==='dash'?36:25;c.rect(0,-w,r,w*2)")
+  edit("const w=p.id===0&&k===3?72:", "const w=p.id===28&&!k?15+46*chargeV(p):p.id===29?k===3?58:36:p.id===0&&k===3?72:")
   edit("else{const a=Math.atan((type==='fan'?", "else if(p.id===7&&!k){c.moveTo(0,0);c.arc(0,0,215,-Math.acos(.78),Math.acos(.78));c.closePath()}else if(breath){c.moveTo(0,0);c.arc(0,0,220,-Math.acos(.78),Math.acos(.78));c.closePath()}else{const a=Math.atan((type==='fan'?")
   edit('2.5D · 54</title>','V2 · 전투 연습</title>')
   edit('function describe35(id){','function describe35(id){\n if(kitsV2[id])return [kitsV2[id][1],kitsV2[id][0],kitsV2[id][2]]')
@@ -64,6 +93,7 @@ for(const file of ['game.cjs','Mongle-2.5D-v23.html']){
   edit("label(count,289,96,14,","label(count,275,96,14,")
   edit("else c.arc(scope==='지점'||(scope==='소환'","else if(p.id===9&&!k||p.id===0&&!k||p.id===20&&!k)c.arc(0,0,p.id===9?195:reachV(p)*(p.id===20?1.2:1.42),0,TAU)\n else c.arc(scope==='지점'||(scope==='소환'")
   edit("else if(p.id===9&&!k||p.id===0&&!k||p.id===20&&!k)", "else if(p.id===7&&k===1){const angle=Math.atan2(o.y-p.y,o.x-p.x),wide=Math.abs(o.x-p.x)<Math.abs(o.y-p.y);c.translate(d(p,o),0);c.rotate(-angle);c.rect(wide?-88:-11,wide?-11:-88,wide?176:22,wide?22:176)}else if(p.id===6&&(k===0||k===3))c.arc(d(p,o),0,k?165:80,0,TAU);else if(p.id===9&&!k||p.id===0&&!k||p.id===20&&!k)")
+  edit("else if(p.id===7&&k===1){const angle", "else if(p.id===26&&k<3)c.arc(d(p,o),0,k===0?170:k===1?265:38,0,TAU);else if(p.id===28&&k===3)c.arc(d(p,o),0,55+(p.v2?.ki||0)*10,0,TAU);else if(p.id===7&&k===1){const angle")
  }
  fs.writeFileSync(file,s)
 }
