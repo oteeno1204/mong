@@ -15,9 +15,13 @@ function send14(a){
   a.q--
  }
 }
+// Values above one increase damage taken. Only normal attacks during combat
+// and monster abilities that use guard40 receive the survival adjustment.
+const exposure16=[1,.98,1,.96,.89,.97,1.03,1.04,1,1.05,1.08,.99,.98,.925,1,1,1.015,.935,.84,1,1,.96,.84,.98,1,1,.96,1,1,1.03,1,1,1,1,1.04,1]
+const output16=[1,1.01,1,1.01,1.015,1.01,.98,.975,1,.99,1,1,1.01,1.03,1,1,.99,1.025,1.06,1,1,1.015,1.065,1.02,1,1,1.015,1,1,.985,1,1,1,1,.96,1]
 function resist14(h){
  const n=[.84,.99,.96,.95,.89,.93,.75,1.13,.94,1.09,1.38,.96,1.04,.88,1,.97,.91,.85,.8,1.48,.87,.94,.96,.94,.9,1,.96,.92,1,.93,.74,1,.69,.97,.9,1][h.id]
- return 1+(n-1)*cap((t-15)/35,0,1)
+ return 1+(n*exposure16[h.id]-1)*cap((t-15)/35,0,1)
 }
 function phase9(time=t){return time>=250?2:time>=100?1:0}
 function rate(q=0,count=0,warning=false,time=t){
@@ -52,7 +56,7 @@ function curve15(h,m){
  const blend=early+(mid-early)*cap((t-35)/60,0,1)+(end-mid)*cap((t-200)/45,0,1)
  const target=.82*Math.min(t,100)+1.32*cap(t-100,0,150)+1.14*Math.max(0,t-250)
  const gap=cap((target-h.kill)/(24+.14*t),-1,1)
- return 1+cap((t-5)/18,0,1)*(blend+(m.g===0?gap*.22:0))
+ return 1+cap((t-5)/18,0,1)*(blend+output16[id]-1+(m.g===0?gap*.22:0))
 }
 function crowd13(h,m,v){
  if(h.frame13!==t){h.frame13=t;h.depth13=0}
@@ -70,7 +74,7 @@ module.exports=function balance(s,client){
  edit('h.aa=t+(h.aa-t)/pace8[h.id]','h.aa=t+(h.aa-t)/pace8[h.id]/speed13[h.id]')
  edit('function baseAttack(id){return [','function baseAttack(id){return Math.round(power13[id]*[')
  edit('84,74,77,77][Math.floor(id/3)]}','84,74,77,77][Math.floor(id/3)])}')
- edit("const amount=Math.min(n,b.H-b.hp)","const amount=Math.min(h.id===10&&b===h?n*.64:n,b.H-b.hp)")
+ edit("const amount=Math.min(n,b.H-b.hp)","const amount=Math.min(h.id===10?n*(b===h?.59:.94):n,b.H-b.hp)")
  edit("gain=damage*(.1+","gain=damage*.6*(.1+")
  edit("sting:-2,safe:t+3","sting:-2,safe:t+3+Math.min(3,Math.max(0,h.deaths-3)*.6)")
  edit('teams[1-a.side].q+=2','send14(teams[1-a.side])')
@@ -78,7 +82,7 @@ module.exports=function balance(s,client){
  edit('strong?5.4:2.85','strong?5.8:3.34')
  edit('s.pairAt=t+.1','s.pairAt=t+.08')
  edit('strong?68:22','strong?68:31')
- edit('h.atk*.72+defV(h)*2.1)*(1+(h.eq7?.f||0)/100)*(s.absolute','h.atk*.65+defV(h)*1.75)*(1+(h.eq7?.f||0)/100)*(s.absolute')
+ edit('h.atk*.72+defV(h)*2.1)*(1+(h.eq7?.f||0)/100)*(s.absolute','h.atk*.62+defV(h)*1.65)*(1+(h.eq7?.f||0)/100)*(s.absolute')
  edit('v+h.H*.024','v+h.H*.04')
  edit('s.post>t&&t-s.still>.45?1.55:1','s.post>t&&t-s.still>.45?1.43:1')
  edit("case 21:dealV(a,h,h,m,v*1.45","case 21:dealV(a,h,h,m,v*2.12")
@@ -86,6 +90,7 @@ module.exports=function balance(s,client){
  edit("if(b.hp>0&&d(o,b)<85)dealV(a,h,o,b,2.65*v,'ghost')","if(b.hp>0&&d(o,b)<85&&!struck.has(b)){struck.add(b);dealV(a,h,o,b,2.55*v,'ghost')}")
  s=s.replaceAll("남은 시체를 모두 폭발시킴","시체 최대 5구 폭발 · 적마다 1회 피해")
  if(client){
+  edit("받는 회복의 35%를 동료에게 전달","받은 회복량의 32.9%를 동료에게 전달")
   edit("'].forEach((v,i)=>label(v,600,220+54*i,21,i===3?", "', '시간대별 목표보다 적게 잡으면 일반 몬스터에게 주는 피해가 늘고, 많이 잡으면 줄어요.'].forEach((v,i)=>label(v,600,216+46*i,i===6?18:21,i===3?")
   edit("양을 한 마리 잡으면 상대 진영에 토끼 두 마리가 예약돼요.","처치당 상대에게 2마리 예약 · 대기 96 초과분은 일반 몬스터 체력 강화")
   edit("한 마리 처치마다 상대에게 두 마리 예약","처치당 2마리 예약 · 96 초과 시 적 일반 몬스터 체력 강화")
