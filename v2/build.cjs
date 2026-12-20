@@ -151,7 +151,12 @@ for(const file of ['game.cjs','Mongle-2.5D-v23.html']){
  insert50('function renderFX(f){',extra50)
  insert50('if(f.hero!=null&&(f.mine||k===3||teams[0].m.length<130))cast11','sealImpact50(f,u);\n ')
  insert50('hit11(o,q)\n','shardsImpact50(o,q);\n ')
- html=html.replace('</title>',' · Alpha 50</title>')
+ insert50('function doll(h,x,y){',"function followThrough51(id,b){\n const pose=action23(id,b.u,b.prep)\n if(calmImpact50?.matches||b.prep)return pose\n const at=contact33[Math.floor(id/3)],u=b.u\n const pulse=(peak,left,right)=>{const z=cap(1-Math.abs(u-peak)/(u<peak?left:right),0,1);return z*z*(3-2*z)}\n const hit=pulse(at,.19,.22),returning=pulse(at+.23,.18,.26),spring=pulse(at-.14,.14,.17)\n const amp=[1,.88,1.1][id%3],hand=id%3===1?-1:1\n let f=0,l=0,r=0\n if(b.heavy){f=4*hit-2*returning;l=4*spring-4*hit+2*returning;r=.09*hit-.06*spring}\n else if(b.ranged){const kick=b.type==='gun'||b.type==='sniper'?6:3;f=-kick*hit+1.5*returning;l=hit;r=-.075*hit+.025*returning}\n else if(b.cast){l=4*pulse(at,.27,.39);r=hand*.06*(spring-returning);f=2*hit}\n else if(b.type==='spear'){f=7*hit-3*returning;r=.065*hit}\n else if(b.type==='twin'||b.type==='fist'){f=4*hit+3*returning;l=2*returning;r=.11*hand*(hit-returning)}\n else{f=4*hit-2*returning;l=2*spring;r=.08*hand*(hit-returning)}\n pose.reach+=amp*f;pose.lift+=amp*l;pose.tilt+=amp*r\n return pose\n}\nfunction gaitBlend51(b){\n if(!b.active)return 1\n if(b.prep)return 1-.5*b.prep\n const settle=cap((b.u-.48)/.52,0,1)\n const base=b.heavy?.26:b.ranged?.48:b.cast?.62:.44\n return base+(1-base)*settle*settle*(3-2*settle)\n}\n")
+ for(const [from,to] of [["attack?action23(h.id,s,b12.prep):null","attack?followThrough51(h.id,b12):null"],["weight39=stride*(attack?.28:1)","weight39=stride*gaitBlend51(b12)"],["const bounce=wave39**2*weight39,shift39=wave39*sway39*weight39","const glide51=b12.cast?.34:b12.heavy?-.26:b12.ranged?.14:0\n const bounce=wave39**2*(1+glide51*(1-wave39**2))*weight39,shift39=wave39*sway39*weight39\n const roll51=weight39*Math.sin(2*step)*(b12.heavy?.65:b12.cast?.45:1.25)"],["x+lunge*dx-Math.sin(travel)*shift39,y-9+lunge*dy-lift-bounce*height39","x+lunge*dx-Math.sin(travel)*shift39+Math.cos(travel)*roll51,y-9+lunge*dy-lift+Math.sin(travel)*roll51-bounce*height39"],["if(beat.active)return 0","if(beat.active&&(beat.prep>.4||u<at+.36))return 0"]]){
+  if(html.split(from).length!==2)throw Error('Motion 51 anchor '+from)
+  html=html.replace(from,()=>to)
+ }
+ html=html.replace('</title>',' · Alpha 51</title>')
  for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1])
  fs.writeFileSync(file,html)
  }
