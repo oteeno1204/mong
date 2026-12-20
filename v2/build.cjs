@@ -112,5 +112,6 @@ for(const file of ['game.cjs','Mongle-2.5D-v23.html']){
  s=require('./effects.cjs')(s,client)
  s=require('./motion.cjs')(s,client)
  s=require('./balance.cjs')(s,client)
- fs.writeFileSync(file,client?require('./beasts21.cjs')(require('./orchard20.cjs')(require('./finish19.cjs')(require('./figures18.cjs')(require('./figures17.cjs')(s))))):s)
+ s=client?require('./beasts21.cjs')(require('./orchard20.cjs')(require('./finish19.cjs')(require('./figures18.cjs')(require('./figures17.cjs')(s))))):s
+ fs.writeFileSync(file,client?require("./hud22.cjs")(s):s)
 }
