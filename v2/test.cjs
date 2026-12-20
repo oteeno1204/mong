@@ -295,3 +295,22 @@ console.log('Alpha 6 hero checks passed')
  send('forge',0);assert.equal(h.gold,gold-2000)
 }
 console.log('Alpha 7: all 100 purchases, 88 resales, capacity and forge checks passed')
+{
+ const {h,a,fire,cast}=trial(0)
+ fire();assert.equal(a.m.filter(m=>m.hp<10000).length,5)
+ for(const m of a.m)m.hp=10000
+ cast(2);fire();assert.equal(a.m.filter(m=>m.hp<10000).length,9)
+}
+{
+ const {h,a,fire}=trial(20)
+ fire();assert.equal(a.m.filter(m=>m.hp<10000).length,4)
+ for(const m of a.m)m.hp=10000
+ h.kill=250;fire();assert.equal(a.m.filter(m=>m.hp<10000).length,5)
+}
+{
+ const {g,h,a,b,cast}=trial(33)
+ const gold=h.gold
+ cast(0);g.hit(a,h,b,50000)
+ assert.equal(h.gold-gold,42)
+}
+console.log('Alpha 8 cleave, growth and bounty checks passed')
