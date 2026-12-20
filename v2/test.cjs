@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const mod={}
-new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,slam33,threat37,flush10,extras10,coldV,phase9,scale9,damage9,rate,send14,pressure9,spawn,get sides(){return teams},get now(){return t},items,places,itemId7,slot7,group7,bonus7,formV,defV,useBrewV,brewV,setPoleV,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
+new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,slam33,threat37,flush10,extras10,coldV,phase9,scale9,damage9,rate,curve15,send14,pressure9,spawn,get sides(){return teams},get now(){return t},items,places,itemId7,slot7,group7,bonus7,formV,defV,useBrewV,brewV,setPoleV,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
 const seats=Array.from({length:6},(_,i)=>({name:'p'+i,team:i%2,seen:Date.now()}))
 function trial(id){
  const g=mod.exports(seats)
@@ -442,3 +442,21 @@ console.log('Alpha 13 pacing and overlapping corpse explosion checks passed')
  }
 }
 console.log('Alpha 14 mirrored overflow and empty field checks passed')
+{
+ const g=mod.exports(seats),h=g.hero(0)
+ for(const time of [0,5,23,50,100,125,205,250,265,300]){
+  g.advance(time-g.now)
+  for(let id=0;id<36;id++){
+   h.id=id;h.kill=0
+   const normal=g.curve15(h,{g:0}),elite=g.curve15(h,{g:1})
+   assert.equal(g.curve15(h,{g:3}),1)
+   h.kill=800
+   assert.equal(g.curve15(h,{g:1}),elite)
+   const ahead=g.curve15(h,{g:0})
+   assert(normal<=1.445&&ahead>=.555&&normal>=ahead)
+   if(time<=5)assert.equal(normal,1)
+   else assert(normal>elite&&elite>ahead)
+  }
+ }
+}
+console.log('Alpha 15 growth, boss exclusion and damage bounds passed')
