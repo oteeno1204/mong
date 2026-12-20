@@ -21,10 +21,12 @@ for(let r=+process.argv[3]||0;r<(+process.argv[4]||12);r++){
    Object.defineProperty(h,'gold',{get(){return gold},set(n){if(n>gold)h.earned+=n-gold-(n-gold===650&&h.id===33?500:0);gold=n}})
   }
   let ticks=0,peak=0
+  const phases=new Map(hs.map(h=>[h,[]]))
   while(ticks<14400&&!game.done()){
    game.step();ticks++;peak=Math.max(peak,...game.teams.map(a=>a.q))
    for(const h of hs)if(!h.dead)h.alive++
+   if(ticks===3000||ticks===7500)for(const h of hs)phases.get(h).push(h.kill,h.alive,h.l)
   }
-  for(const h of hs)console.log([r,j,h.id,game.heroes[h.id],ticks,h.kill,h.alive,h.earned,h.deaths,Math.round(h.damage),peak,h.l,Number(game.done()),h.has.size].join(','))
+  for(const h of hs)console.log([r,j,h.id,game.heroes[h.id],ticks,h.kill,h.alive,h.earned,h.deaths,Math.round(h.damage),peak,h.l,Number(game.done()),h.has.size,...phases.get(h)].join(','))
  }
 }
