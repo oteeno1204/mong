@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const mod={}
-new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,phase9,scale9,damage9,rate,pressure9,spawn,get sides(){return teams},get now(){return t},items,places,itemId7,slot7,group7,bonus7,formV,defV,useBrewV,brewV,setPoleV,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
+new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,slam33,threat37,flush10,extras10,coldV,phase9,scale9,damage9,rate,pressure9,spawn,get sides(){return teams},get now(){return t},items,places,itemId7,slot7,group7,bonus7,formV,defV,useBrewV,brewV,setPoleV,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
 const seats=Array.from({length:6},(_,i)=>({name:'p'+i,team:i%2,seen:Date.now()}))
 function trial(id){
  const g=mod.exports(seats)
@@ -336,3 +336,37 @@ console.log('Alpha 8 cleave, growth and bounty checks passed')
  g.spawn(a,2);g.pressure9(a);assert.equal(a.clock,g.now+10)
 }
 console.log('Alpha 9 phases, queue, both factions and overload checks passed')
+{
+ const {g,a,h}=trial(0)
+ a.m=[];a.serial=39;g.spawn(a,9)
+ const shield=a.m[0],split=a.m[8]
+ assert(shield.shell10>0&&split.split10)
+ const packed=JSON.parse(JSON.stringify(g.snapshot(seats[0],0))).sides[0].m
+ assert(packed[0][28]>0&&packed[8][27])
+ g.hit(a,h,shield,100);assert.equal(shield.H-shield.hp,40)
+ g.coldV(shield,3);g.hit(a,h,shield,100);assert.equal(shield.shell10,0);assert.equal(shield.H-shield.hp,140)
+ g.hit(a,h,split,1e6);g.flush10(a)
+ assert.equal(a.m.filter(m=>m.mini10).length,2);assert.equal(a.serial,48)
+ const baby=a.m.at(-1);g.hit(a,h,baby,1e6);g.flush10(a);assert.equal(a.m.length,11)
+ a.serial=47;g.spawn(a,1);const frozen=a.m.at(-1);g.coldV(frozen,3);g.hit(a,h,frozen,1e6);g.flush10(a)
+ assert.equal(a.m.length,12)
+ a.m.length=159;g.extras10(a,h,2);g.flush10(a);assert.equal(a.m.length,159)
+ a.m.length=0;a.clock=3;g.extras10(a,h,4);g.flush10(a);assert(!a.m.length)
+}
+{
+ const {g,a,h}=trial(0)
+ a.m=[];a.serial=119;g.spawn(a,1)
+ const boss=a.m[0];Object.assign(boss,{x:400,y:300})
+ assert(g.slam33(a,boss,h));assert.equal(a.mark33.kind,3)
+ assert(g.threat37(h,a.mark33));assert(!g.threat37({x:500,y:354},a.mark33))
+ const hp=h.hp;g.advance(1.81);g.slam33(a,boss,h);assert.equal(h.hp,hp)
+ const ally=a.h[1];ally.x=550;ally.y=354;const safe=ally.hp
+ for(let n=0;n<11;n++){g.advance(1/30);g.slam33(a,boss,h)}
+ assert.equal(boss.x,675);assert.equal(ally.hp,safe);assert(Math.abs(hp-h.hp-280/1.15)<.01)
+ a.next33=0;g.slam33(a,boss,h);assert.equal(a.mark33.kind,4)
+ g.advance(1.81);g.slam33(a,boss,h);g.flush10(a);assert.equal(a.m.length,5)
+ a.id33=1;a.next33=0;g.slam33(a,boss,h);g.coldV(boss,3);g.slam33(a,boss,h)
+ assert(!a.mark33);g.advance(2);g.flush10(a);assert.equal(a.m.length,5)
+}
+ {const g=mod.exports(seats);assert(g.rate(900,100,false,100)>g.rate(400,100,false,100));assert.equal(g.rate(900,201,true,100),g.rate(0,201,true,100))}
+console.log('Alpha 10 shield, split, summon, interruption and rush checks passed')
