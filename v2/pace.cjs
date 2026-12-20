@@ -6,7 +6,8 @@ function rate(q=0,count=0,warning=false,time=t){
  const base=phase===0?4:phase===1?5:Math.min(22,7+2*Math.floor((time-80)/25))
  if(warning)return phase===2?Math.ceil(base*.65):2
  const room=count<110?8:count<150?6:count<180?4:3
- return base+Math.min(room,Math.floor(q/42))
+ const surge=count<180?Math.min(18,Math.max(0,Math.floor((q-400)/50))):0
+ return base+surge+Math.min(room,Math.floor(q/42))
 }
 function scale9(time=t){
  const x=Math.min(1,time/45),y=Math.max(0,Math.min(1,(time-45)/35)),z=Math.max(0,(time-80)/60)
