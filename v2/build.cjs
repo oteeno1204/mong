@@ -108,5 +108,5 @@ for(const file of ['game.cjs','Mongle-2.5D-v23.html']){
  }
  const client=file.endsWith('.html')
  s=require('./market.cjs')(require('./tune.cjs')(s),client)
- fs.writeFileSync(file,require('./pace.cjs')(s,client))
+ fs.writeFileSync(file,require('./encounters.cjs')(require('./pace.cjs')(s,client),client))
 }
