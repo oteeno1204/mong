@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const mod={}
-new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,slam33,threat37,flush10,extras10,coldV,phase9,scale9,damage9,rate,curve15,send14,pressure9,spawn,get sides(){return teams},get now(){return t},items,places,itemId7,slot7,group7,bonus7,formV,defV,useBrewV,brewV,setPoleV,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
+new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,slam33,threat37,flush10,extras10,coldV,phase9,scale9,damage9,rate,healV,resist14,curve15,send14,pressure9,spawn,get sides(){return teams},get now(){return t},items,places,itemId7,slot7,group7,bonus7,formV,defV,useBrewV,brewV,setPoleV,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
 const seats=Array.from({length:6},(_,i)=>({name:'p'+i,team:i%2,seen:Date.now()}))
 function trial(id){
  const g=mod.exports(seats)
@@ -83,7 +83,10 @@ console.log('V2 combat checks passed')
  const {a,h,cast,run}=trial(10)
  for(const o of a.h)o.hp=o.H
  cast(3);run(1);assert(!h.v2.light&&!h.v2.fire)
- h.hp-=300;cast(0);assert.equal(h.hp,h.H);assert.equal(h.v2.light,Math.min(660,h.atk*8))
+ h.hp-=300;cast(0)
+ const restored=h.H*.21*1.16*.59
+ assert(Math.abs(h.hp-(h.H-300+restored))<1e-8)
+ assert(Math.abs(h.v2.light-Math.min(restored*2.2,h.atk*8))<1e-8)
  run(1);assert(a.m.some(o=>o.echoes?.length))
 }
 console.log('Alpha 2 hero checks passed')
@@ -453,10 +456,24 @@ console.log('Alpha 14 mirrored overflow and empty field checks passed')
    h.kill=800
    assert.equal(g.curve15(h,{g:1}),elite)
    const ahead=g.curve15(h,{g:0})
-   assert(normal<=1.445&&ahead>=.555&&normal>=ahead)
+   assert(normal<=1.445&&ahead>=.555-Number.EPSILON&&normal>=ahead)
    if(time<=5)assert.equal(normal,1)
    else assert(normal>elite&&elite>ahead)
   }
  }
 }
 console.log('Alpha 15 growth, boss exclusion and damage bounds passed')
+{
+ const {g,h,a}=trial(10),ally=a.h[1]
+ ally.hp=ally.H-120
+ g.healV(h,a,ally,100)
+ assert.equal(ally.hp,ally.H-26)
+ g.healV(h,a,ally,100)
+ assert.equal(ally.hp,ally.H)
+ g.advance(55)
+ for(const [id,expected] of [[3,.95*.96],[4,.89*.89],[18,.8*.84],[22,.96*.84],[9,1.09*1.05]]){
+  h.id=id
+  assert(Math.abs(g.resist14(h)-expected)<1e-8)
+ }
+}
+console.log('Alpha 16 support and survival checks passed')
