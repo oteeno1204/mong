@@ -318,11 +318,14 @@ console.log('Alpha 8 cleave, growth and bounty checks passed')
 {
  const g=mod.exports(seats)
  assert.deepEqual(g.sides.map(a=>a.m.length),[16,16])
- assert.deepEqual([0,44.9,45,79.9,80,105].map(t=>g.rate(0,0,false,t)),[4,4,5,5,7,9])
+ assert.deepEqual([0,59.9,60,120,180,240,250,258,298].map(t=>g.rate(0,0,false,t)),[4,4,5,6,7,8,8,9,14])
+ assert.deepEqual([0,99.9,100,249.9,250].map(t=>g.phase9(t)),[0,0,1,1,2])
+ assert(g.rate(500,201,true,300)>0)
  for(const time of [0,45,80,105,240]){
   assert(g.rate(200,80,false,time)>g.rate(0,80,false,time))
   assert(g.rate(500,180,false,time)<g.rate(500,80,false,time))
-  assert(g.rate(500,201,true,time)<g.rate(0,201,false,time))
+  assert(g.rate(500,201,true,time)<=g.rate(0,201,false,time))
+  if(time>=45)assert(g.rate(500,201,true,time)<g.rate(0,201,false,time))
   assert(g.scale9(time+1)>=g.scale9(time)&&g.damage9(time+1)>=g.damage9(time))
   for(const a of g.sides)g.spawn(a,120)
   assert.deepEqual(...g.sides.map(a=>a.m.map(m=>[m.g,m.H,m.hp])))
@@ -398,3 +401,20 @@ console.log('Alpha 11 damage numbers and charge event checks passed')
  assert(hit.mini10&&hit.by===h.name)
 }
 console.log('Alpha 12 miniature departure check passed')
+{
+ function blast(count){
+  const {g,h,b,cast}=trial(21)
+  for(let i=0;i<count;i++)g.corpseV(h,h)
+  cast(1)
+  assert.equal(h.v2.corpses.length,Math.max(0,count-5))
+  assert(b.hp<10000)
+  return b.hp
+ }
+ assert.equal(blast(1),blast(8))
+ const g=mod.exports(seats)
+ for(let i=0;i<91;i++)g.step()
+ g.advance(300)
+ g.step()
+ assert(g.now>300&&g.sides.every(a=>a.m.length<200))
+}
+console.log('Alpha 13 pacing and overlapping corpse explosion checks passed')
