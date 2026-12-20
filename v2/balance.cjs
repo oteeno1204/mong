@@ -1,9 +1,29 @@
 function balance13(){
+function send14(a){
+ a.q+=2
+ // Reinforce a living monster for each overflow slot, never discard a send.
+ while(a.q>96){
+  let best=null
+  for(const m of a.m)if(m.hp>0&&m.g===0&&(!best||(m.reinforced||0)<(best.reinforced||0))){
+   best=m
+   if(!m.reinforced)break
+  }
+  if(!best)break
+  if(!best.reinforced)best.boost14=Math.ceil(best.H*.025)
+  best.reinforced=(best.reinforced||0)+1
+  best.hp+=best.boost14;best.H+=best.boost14
+  a.q--
+ }
+}
+function resist14(h){
+ const n=[.84,.99,.96,.95,.89,.93,.75,1.13,.94,1.09,1.38,.96,1.04,.88,1,.97,.91,.85,.8,1.48,.87,.94,.96,.94,.9,1,.96,.92,1,.93,.74,1,.69,.97,.9,1][h.id]
+ return 1+(n-1)*cap((t-15)/35,0,1)
+}
 function phase9(time=t){return time>=250?2:time>=100?1:0}
 function rate(q=0,count=0,warning=false,time=t){
  const late=Math.max(0,time-250)
  const base=4+Math.min(4,Math.floor(time/60))+Math.min(26,Math.floor(late/8))
- const bonus=Math.min(3,Math.floor(q/170))
+ const bonus=Math.min(3,q<75?0:1+Math.floor((q-75)/180))
  // Slow arrivals as the field fills. Keep processing the queue even during a rescue.
  const target=65+Math.min(180,time*.28+late*.7)
  const room=cap((target+34-count)/54,0,1)
@@ -20,7 +40,7 @@ function damage9(time=t){
 const power13=[.79,1.24,.78,1,.94,1.15,.94,.91,1,.98,1.23,.87,1.32,1.12,1.22,1.15,1,1.31,1.12,1.37,.92,.99,1.14,1.23,1.16,.68,1.28,1.17,1.17,.83,.87,1.17,.81,1.28,1.04,1.12]
 const speed13=[1,1.16,1,1,1,1.1,1,1,1,1,1.2,1,1.22,1.15,1.13,1.14,1,1.2,1.1,1.21,1,1,1.05,1.14,1.08,1,1.15,1.13,1.18,1,1,1.15,1,1.17,1,1.15]
 const armor13=[1,.94,.97,1,.86,.93,1,1,1,1,1,.94,1,.8,.89,.9,1,.86,.91,1,.97,.98,.9,.94,1,1,1,.95,1,.86,.86,.95,.83,.96,.87,.92]
-const late13=[.81,1.12,.97,.65,.95,1.08,.69,.76,1.12,.55,1.45,.96,1.2,1.18,1.03,1.04,.71,.77,1.22,1.22,.96,.95,1.2,1.27,.86,.7,1.04,1.15,.91,.65,.88,1.11,.71,1.27,1.18,1.24]
+const late13=[.81,1.12,.97,.65,.95,1.08,.69,.76,1.12,.55,1.45,.96,1.2,1.18,1.03,.99,.71,.77,1.22,1.22,1.02,.99,1.2,1.27,.86,.67,1.04,1.15,.89,.68,.88,1.11,.71,1.27,1.18,1.24]
 function crowd13(h,m,v){
  if(h.frame13!==t){h.frame13=t;h.depth13=0}
  const factor=1+(late13[h.id]-1)*cap((t-5)/85,0,1)
@@ -37,7 +57,11 @@ module.exports=function balance(s,client){
  edit('h.aa=t+(h.aa-t)/pace8[h.id]','h.aa=t+(h.aa-t)/pace8[h.id]/speed13[h.id]')
  edit('function baseAttack(id){return [','function baseAttack(id){return Math.round(power13[id]*[')
  edit('84,74,77,77][Math.floor(id/3)]}','84,74,77,77][Math.floor(id/3)])}')
- edit('guard8[h.id]*','guard8[h.id]*armor13[h.id]*')
+ edit("const amount=Math.min(n,b.H-b.hp)","const amount=Math.min(h.id===10&&b===h?n*.64:n,b.H-b.hp)")
+ edit("gain=damage*(.1+","gain=damage*.6*(.1+")
+ edit("sting:-2,safe:t+3","sting:-2,safe:t+3+Math.min(3,Math.max(0,h.deaths-3)*.6)")
+ edit('teams[1-a.side].q+=2','send14(teams[1-a.side])')
+ edit('guard8[h.id]*','guard8[h.id]*armor13[h.id]*resist14(h)*')
  edit('strong?5.4:2.85','strong?5.8:3.34')
  edit('s.pairAt=t+.1','s.pairAt=t+.08')
  edit('strong?68:22','strong?68:31')
@@ -49,6 +73,9 @@ module.exports=function balance(s,client){
  edit("if(b.hp>0&&d(o,b)<85)dealV(a,h,o,b,2.65*v,'ghost')","if(b.hp>0&&d(o,b)<85&&!struck.has(b)){struck.add(b);dealV(a,h,o,b,2.55*v,'ghost')}")
  s=s.replaceAll("남은 시체를 모두 폭발시킴","시체 최대 5구 폭발 · 적마다 1회 피해")
  if(client){
+  edit("양을 한 마리 잡으면 상대 진영에 토끼 두 마리가 예약돼요.","처치당 상대에게 2마리 예약 · 대기 96 초과분은 일반 몬스터 체력 강화")
+  edit("한 마리 처치마다 상대에게 두 마리 예약","처치당 2마리 예약 · 96 초과 시 적 일반 몬스터 체력 강화")
+  edit("label('대기 '+a.q","label((a.q>=96?'강화 ':'대기 ')+a.q")
   edit("a.q+' · 최대 '+rate","a.q+' · '+rate")
   edit("조이스틱으로 이동해요. 가까운 적은 자동으로 공격해요.","조이스틱 이동 · 자동 공격 · 약 5분 전투 (4분 10초부터 후반)")
  }
