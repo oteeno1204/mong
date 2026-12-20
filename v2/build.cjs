@@ -113,5 +113,5 @@ for(const file of ['game.cjs','Mongle-2.5D-v23.html']){
  s=require('./motion.cjs')(s,client)
  s=require('./balance.cjs')(s,client)
  s=client?require('./beasts21.cjs')(require('./orchard20.cjs')(require('./finish19.cjs')(require('./figures18.cjs')(require('./figures17.cjs')(s))))):s
- fs.writeFileSync(file,client?require("./encounter37.cjs")(require("./results36.cjs")(require("./audio35.cjs")(require("./magic34.cjs")(require("./animation33.cjs")(require("./village32.cjs")(require("./roster31.cjs")(require("./cartoon30.cjs")(require("./impact29.cjs")(require("./growth28.cjs")(require("./inventory27.cjs")(require("./shop26.cjs")(require("./lobby25.cjs")(require("./garden24.cjs")(require("./motion23.cjs")(require("./hud22.cjs")(s)))))))))))))))):s)
+ fs.writeFileSync(file,client?require("./ultimate38.cjs")(require("./encounter37.cjs")(require("./results36.cjs")(require("./audio35.cjs")(require("./magic34.cjs")(require("./animation33.cjs")(require("./village32.cjs")(require("./roster31.cjs")(require("./cartoon30.cjs")(require("./impact29.cjs")(require("./growth28.cjs")(require("./inventory27.cjs")(require("./shop26.cjs")(require("./lobby25.cjs")(require("./garden24.cjs")(require("./motion23.cjs")(require("./hud22.cjs")(s))))))))))))))))):s)
 }
