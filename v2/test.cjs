@@ -389,3 +389,12 @@ console.log('Alpha 10 shield, split, summon, interruption and rush checks passed
  assert(Math.abs(beam.beam11-320)<.001)
 }
 console.log('Alpha 11 damage numbers and charge event checks passed')
+{
+ const {g,h,a,b}=trial(0)
+ b.side=a.side;b.mini10=true
+ const start=g.snapshot(seats[0],0).seq
+ g.hit(a,h,b,50000)
+ const hit=g.snapshot(seats[0],start).events.find(e=>e.hit&&e.dead)
+ assert(hit.mini10&&hit.by===h.name)
+}
+console.log('Alpha 12 miniature departure check passed')
