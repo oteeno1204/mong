@@ -370,3 +370,22 @@ console.log('Alpha 9 phases, queue, both factions and overload checks passed')
 }
  {const g=mod.exports(seats);assert(g.rate(900,100,false,100)>g.rate(400,100,false,100));assert.equal(g.rate(900,201,true,100),g.rate(0,201,true,100))}
 console.log('Alpha 10 shield, split, summon, interruption and rush checks passed')
+{
+ const {g,a,h}=trial(0)
+ a.m=[];a.serial=39;g.spawn(a,1)
+ const b=a.m[0]
+ const since=g.snapshot(seats[0],0).seq
+ g.hit(a,h,b,100)
+ const hit=g.snapshot(seats[0],0).events.find(e=>e.no>since&&e.hit&&e.by===h.name)
+ assert.equal(hit.v,40)
+ g.hit(a,h,b,1e6)
+ const last=g.snapshot(seats[0],0).events.filter(e=>e.hit&&e.by===h.name).at(-1)
+ assert.equal(last.v,b.H-40)
+}
+{
+ const {g,h,cast}=trial(28)
+ g.beginChargeV(h);g.advance(1);cast(0)
+ const beam=g.snapshot(seats[0],0).events.find(e=>e.beam11&&e.k===0&&e.by===h.name)
+ assert(Math.abs(beam.beam11-320)<.001)
+}
+console.log('Alpha 11 damage numbers and charge event checks passed')
