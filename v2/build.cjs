@@ -106,5 +106,7 @@ for(const file of ['game.cjs','Mongle-2.5D-v23.html']){
   edit("else if(p.id===7&&k===1){const angle", "else if(p.id===26&&k<3)c.arc(d(p,o),0,k===0?170:k===1?265:38,0,TAU);else if(p.id===28&&k===3)c.arc(d(p,o),0,55+(p.v2?.ki||0)*10,0,TAU);else if(p.id===7&&k===1){const angle")
   edit('else if(p.id===26&&k<3)c.arc','else if(p.id===30&&k<3||p.id===34&&k>0&&k<3)c.arc(d(p,o),0,p.id===34?105:k===0?95:140,0,TAU);else if(p.id===26&&k<3)c.arc')
  }
- fs.writeFileSync(file,require('./market.cjs')(require('./tune.cjs')(s),file.endsWith('.html')))
+ const client=file.endsWith('.html')
+ s=require('./market.cjs')(require('./tune.cjs')(s),client)
+ fs.writeFileSync(file,require('./pace.cjs')(s,client))
 }
