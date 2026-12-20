@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const mod={}
-new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,slam33,threat37,flush10,extras10,coldV,phase9,scale9,damage9,rate,pressure9,spawn,get sides(){return teams},get now(){return t},items,places,itemId7,slot7,group7,bonus7,formV,defV,useBrewV,brewV,setPoleV,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
+new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,slam33,threat37,flush10,extras10,coldV,phase9,scale9,damage9,rate,send14,pressure9,spawn,get sides(){return teams},get now(){return t},items,places,itemId7,slot7,group7,bonus7,formV,defV,useBrewV,brewV,setPoleV,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
 const seats=Array.from({length:6},(_,i)=>({name:'p'+i,team:i%2,seen:Date.now()}))
 function trial(id){
  const g=mod.exports(seats)
@@ -418,3 +418,27 @@ console.log('Alpha 12 miniature departure check passed')
  assert(g.now>300&&g.sides.every(a=>a.m.length<200))
 }
 console.log('Alpha 13 pacing and overlapping corpse explosion checks passed')
+{
+ const g=mod.exports(seats)
+ for(const a of g.sides){
+  for(let i=0;i<48;i++)g.send14(a)
+  assert.equal(a.q,96)
+  const original=a.m.map(m=>m.H)
+  g.send14(a)
+  assert.equal(a.q,96)
+  assert.equal(a.m.filter(m=>m.reinforced===1).length,2)
+  a.m.forEach((m,i)=>{
+   assert.equal(m.hp,m.H)
+   assert.equal(m.H,original[i]+(m.reinforced?Math.ceil(original[i]*.025):0))
+   if(m.g)assert(!m.reinforced)
+  })
+  a.m=[]
+  g.send14(a)
+  assert.equal(a.q,98)
+  g.spawn(a,5)
+  g.send14(a)
+  assert.equal(a.q,96)
+  assert.equal(a.m.reduce((n,m)=>n+(m.reinforced||0),0),4)
+ }
+}
+console.log('Alpha 14 mirrored overflow and empty field checks passed')
