@@ -1,12 +1,13 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const mod={}
-new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,items,places,itemId7,slot7,group7,bonus7,formV,defV,useBrewV,brewV,setPoleV,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
+new Function('module','require',fs.readFileSync('game.cjs','utf8').replace('return {step,input,snapshot}','return {step,input,snapshot,phase9,scale9,damage9,rate,pressure9,spawn,get sides(){return teams},get now(){return t},items,places,itemId7,slot7,group7,bonus7,formV,defV,useBrewV,brewV,setPoleV,beginChargeV,chargeV,rootedV,cast,hit,corpseV,sizeV,woundV,basicV,reflectV,rankV,tickV,reachV,skillV,thresholdV,hero,types,fall33,advance(dt){t+=dt},get a(){return teams[0]}}'))(mod,require)
 const seats=Array.from({length:6},(_,i)=>({name:'p'+i,team:i%2,seen:Date.now()}))
 function trial(id){
  const g=mod.exports(seats)
  for(let i=0;i<91;i++)g.step()
  const a=g.a,h=a.h[0]=g.hero(0)
  Object.assign(h,g.hero(g.types[Math.floor(id/3)]),{id,name:'p0',x:500,y:300,lv:[3,3,3,1],mp:1000,hp:1500,H:2000,l:6})
+ while(a.m.length<20)a.m.push({})
  a.m=a.m.map((b,i)=>Object.assign({},{x:535+i*2,y:300+i%2,hp:10000,H:10000,born:-2,g:0}))
  return {g,a,h,b:a.m[0],fire:()=>g.basicV(h,a,a.m.find(b=>b.hp>0),100),cast:k=>g.cast(h,k,a),run:n=>{for(let i=0;i<n;i++){g.advance(1/30);g.tickV(h,a,1/30)}}}
 }
@@ -314,3 +315,24 @@ console.log('Alpha 7: all 100 purchases, 88 resales, capacity and forge checks p
  assert.equal(h.gold-gold,42)
 }
 console.log('Alpha 8 cleave, growth and bounty checks passed')
+{
+ const g=mod.exports(seats)
+ assert.deepEqual(g.sides.map(a=>a.m.length),[16,16])
+ assert.deepEqual([0,44.9,45,79.9,80,105].map(t=>g.rate(0,0,false,t)),[4,4,5,5,7,9])
+ for(const time of [0,45,80,105,240]){
+  assert(g.rate(200,80,false,time)>g.rate(0,80,false,time))
+  assert(g.rate(500,180,false,time)<g.rate(500,80,false,time))
+  assert(g.rate(500,201,true,time)<g.rate(0,201,false,time))
+  assert(g.scale9(time+1)>=g.scale9(time)&&g.damage9(time+1)>=g.damage9(time))
+  for(const a of g.sides)g.spawn(a,120)
+  assert.deepEqual(...g.sides.map(a=>a.m.map(m=>[m.g,m.H,m.hp])))
+  g.advance(30)
+ }
+ const a=g.sides[0]
+ a.m.length=200;g.pressure9(a);assert.equal(a.clock,null)
+ a.m.push({});g.pressure9(a);const limit=g.now+10;assert.equal(a.clock,limit)
+ g.advance(9.9);a.m.length=200;g.pressure9(a);assert.equal(a.clock,limit)
+ a.m.length=199;g.pressure9(a);assert.equal(a.clock,null)
+ g.spawn(a,2);g.pressure9(a);assert.equal(a.clock,g.now+10)
+}
+console.log('Alpha 9 phases, queue, both factions and overload checks passed')
