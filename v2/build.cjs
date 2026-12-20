@@ -143,7 +143,15 @@ for(const file of ['game.cjs','Mongle-2.5D-v23.html']){
   if(i<0||j<=i)throw Error('Missing client section '+start+' through '+end)
   html=html.slice(0,i)+body+html.slice(j)
  }
- html=html.replace('</title>',' · Alpha 49</title>')
+ const extra50="const calmImpact50=window.matchMedia?.('(prefers-reduced-motion: reduce)')\nfunction shardsImpact50(o,q){\n if(q>=.92||calmImpact50?.matches||teams[0].mark33)return\n const low=scale43<1.5||teams[0].m.length>=110||pops.length>10\n if(low&&!o.rank&&!o.kill)return\n const u=q/.92,fly=1-(1-u)**3\n c.save();c.translate(o.x,o.y-6);c.globalAlpha*=(1-u)**1.4\n const size=o.rank?1.35:o.kill?1.14:.85\n c.scale(size,size)\n if(o.kill||o.rank){\n  c.save();c.scale(1,.55);arc(9+34*fly,0,TAU,o.rank?'#ffce65':o.hue,3.5-2*u);c.restore()\n }\n c.rotate(o.angle)\n const n=low?2:o.rank?6:4\n for(let i=0;i<n;i++){\n  c.save();c.rotate((i/(n-1)-.5)*2.35)\n  const r=6+fly*(i%2?35:46),w=2.8*(1-u)\n  c.translate(r,0);c.beginPath();c.moveTo(-17*(1-u),0);c.lineTo(0,w);c.lineTo(6,0);c.lineTo(0,-w);c.closePath()\n  c.fillStyle=i%2?'#fff4be':o.hue;c.fill();c.restore()\n }\n c.restore()\n}\nfunction sealImpact50(f,u){\n if(!f.mine||!(f.k>=0)||!Number.isFinite(f.hero)||teams[0].mark33||calmImpact50?.matches)return\n const ult=f.k===3,low=scale43<1.5||teams[0].m.length>=110\n const a=Math.min(1,u/(ult?.88:.65))\n if(a>=1||low&&!ult)return\n const hue=jobColors[Math.floor(f.hero/3)],r=(ult?69:41)*(.52+.48*(1-(1-a)**4))\n c.save();c.translate(f.x,f.y+11);c.scale(1,.57)\n c.globalAlpha*=.84*(1-a*a)\n c.rotate((f.angle||0)+a*(ult?1.45:.8))\n const n=ult?8:4\n for(let i=0;i<n;i++){\n  c.rotate(TAU/n)\n  arc(r,.08,TAU/n-.12,hue,4)\n  arc(r-2,.08,TAU/n-.12,'#fff6ce',1.5)\n  if(ult&&!low){\n   c.beginPath();c.moveTo(r-8,0);c.lineTo(r,4);c.lineTo(r+12,0);c.lineTo(r,-4);c.closePath();c.fillStyle='#ffdf89';c.fill()\n  }\n }\n if(ult)arc(r*(.7+.22*a),0,TAU,'#ffdf94',2)\n c.restore()\n}\n"
+ function insert50(anchor,body){
+  if(html.split(anchor).length!==2)throw Error('Alpha 50 missing '+anchor)
+  html=html.replace(anchor,()=>body+anchor)
+ }
+ insert50('function renderFX(f){',extra50)
+ insert50('if(f.hero!=null&&(f.mine||k===3||teams[0].m.length<130))cast11','sealImpact50(f,u);\n ')
+ insert50('hit11(o,q)\n','shardsImpact50(o,q);\n ')
+ html=html.replace('</title>',' · Alpha 50</title>')
  for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1])
  fs.writeFileSync(file,html)
  }
