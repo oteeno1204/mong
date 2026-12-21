@@ -160,7 +160,12 @@ for(const file of ['game.cjs','Mongle-2.5D-v23.html']){
   if(html.split(before).length!==2)throw Error('Reaction 52 anchor '+before)
   html=html.replace(before,()=>after)
  }
- html=html.replace('</title>',' · Alpha 52</title>')
+ insert50('function entry29(m){',"function bloom53(m,k,x,y){\n const u=(t-m.born)/.48\n if(!(u>=0&&u<1)||m.g===3||teams[0].clock||teams[0].mark33)return\n const quiet=calmImpact50?.matches||scale43<1.25||teams[0].m.length>=110\n const col=m.g?rankInk[m.g]:m.side?'#ffb9d3':'#aaffee'\n c.save();c.translate(x,y+12*k);c.globalAlpha*=1-u*u\n c.save();c.scale(1,.42)\n const r=k*(quiet?19:12+15*(1-(1-u)**3))\n arc(r,0,TAU,'#244343',3.5);arc(r,0,TAU,col,2);c.restore()\n if(!quiet)for(let i=0;i<5;i++){\n  const a=(m.r||0)+i*TAU/5,dx=r*Math.cos(a),dy=r*.4*Math.sin(a)-Math.sin(Math.PI*u)*(i%2?18:29)\n  twinkle(dx,dy,4*(1-u)+1,i%2?col:'#fff9ce')\n }\n c.restore()\n}\nfunction signal53(X,Y,angle,age,outside){\n const pulse=calmImpact50?.matches?0:Math.sin(age*7)\n c.save();c.globalAlpha*=cap((3.2-age)*3,0,1)\n if(outside){\n  const dx=Math.cos(angle),dy=Math.sin(angle)\n  const px=cap(sx(p.x),60,1140),py=cap(sy(p.y),190,455)\n  const len=Math.min(((dx>0?1160:40)-px)/(dx||-.000001),((dy>0?480:175)-py)/(dy||-.000001))\n  c.translate(px+dx*len,py+dy*len);c.rotate(angle)\n  dot(0,0,22,'#551d36');arc(21,0,TAU,'#ffdf87',3)\n  for(let i of [-6,5]){\n   stroke(i-4,-9,i+4,0,'#fff1aa',4);stroke(i-4,9,i+4,0,'#fff1aa',4)\n  }\n  arc(26+2*pulse,-.84,.84,'#ffb151',3)\n }else{\n  c.translate(X,Y);c.scale(1,.76)\n  for(let i=0;i<4;i++){c.rotate(TAU/4);arc(64+3*pulse,.44,1.13,'#692238',6);arc(64+3*pulse,.44,1.13,'#ffdc76',3)}\n }\n c.restore()\n}\n")
+ for(const [from,to] of [["groundHalo(m,k,x,y)\n if(active)","groundHalo(m,k,x,y)\n bloom53(m,k,x,y)\n if(active)"],["if(age>=0&&age<.34){c.globalAlpha","if(g===3&&age>=0&&age<.34){c.globalAlpha"],["t-o.born<2.1&&","t-o.born<3.2&&"],["outside=X<45||X>1155||Y<132||Y>535","outside=X<75||X>1125||Y<175||Y>480"],["c.save();c.globalAlpha*=cap((2.1-age)*3,0,1)","signal53(X,Y,a0,age,outside)\nc.save();c.globalAlpha*=cap((3.2-age)*3,0,1)"]]){
+ if(html.split(from).length!==2)throw Error('Entry 53 '+from)
+ html=html.replace(from,()=>to)
+ }
+ html=html.replace('</title>',' · Alpha 53</title>')
  for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1])
  fs.writeFileSync(file,html)
  }
