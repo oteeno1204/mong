@@ -227,7 +227,42 @@ for(const file of ['game.cjs','Mongle-2.5D-v23.html']){
  html=html.slice(0,start61)+"function text61(s,x,y,w,n,col){\n c.save();c.font='bold '+n+'px \"Noto Sans CJK KR\",sans-serif';c.fillStyle=col\n c.textAlign='left';c.textBaseline='middle';c.fillText(String(s),x,y,w);c.restore()\n}\nfunction gold61(n){return Math.floor(n).toLocaleString('en-US')+' G'}\nfunction shopHead61(j,inventory){\n const a=teams[0],b=teams[1],close=()=>{shop=-1;bag=false;sale=-1}\n zone(0,0,1200,660,close);box(0,0,1200,660,'#0d1a29a8',0)\n zone(48,82,1104,568,()=>{})\n frame60(48,82,1104,564)\n const color=inventory?'#395469':tones[j]\n box(60,94,1080,78,color,16)\n dot(110,132,34,'#ffde9f')\n if(inventory)actor(p.id,110,132,68);else npc(j,110,132,72)\n text61(inventory?'보유 장비':shops[j],160,117,214,26,'#fff9de')\n text61(inventory?heroes[p.id]+'   ·   '+p.has.size+' / 6칸':npcNames[j]+'   ·   '+['무기와 방어구','마법 장비','회복과 정화','상대 팀 방해'][j],160,150,235,17,'#fff1cb')\n box(410,106,245,54,'#172d3f',16)\n jewel(439,133,16,'#fffcac','#e99319');label('G',439,133,16,'#854312')\n label(gold61(p.gold),551,133,25,'#ffe397')\n action60(737,102,281,60,0,inventory?'상품으로 돌아가기':'보유 장비   '+p.has.size+' / 6',()=>{bag=!inventory;sale=-1},21)\n action60(1040,102,81,60,0,'×',close,31)\n meter28(71,181,153,22,p.hp,p.H,'#6ff4ae','#168661','HP '+Math.ceil(p.hp))\n meter28(232,181,143,22,p.mp,p.M,'#7edaff','#2164c0','MP '+Math.floor(p.mp))\n const warn=a.clock?'위험! '+a.m.length+'마리 · '+Math.ceil(a.clock-t)+'초 남음':a.warn43?warning43(a):b.wind?'상대 주문까지 '+Math.ceil(b.wind-t)+'초':''\n const hint=inventory?'판매 시 구매가의 50%를 돌려받아요':j<2?p.has.size>=6?'장비가 가득 찼어요. 보유 장비에서 판매하세요':'구매 즉시 장착  ·  현재 수치 → 장착 후':j===2?'구매 즉시 사용해요':'상대 '+b.m.length+'마리  ·  주문 공통 대기시간 10초'\n text61(warn||hint,396,192,560,18,warn?'#ab2820':'#5d422f')\n box(965,179,164,26,'#784634',12);label('전투 진행 중',1047,192,16,'#fff3cf')\n}\nfunction product61(j,o,x,y){\n const {id,k,name,cost,rank,rec}=o,gear=j<2,why=reason(j,k,p,teams[1])\n const owned=gear&&p.has.has(id),fresh=receiptEnd>t&&receipt.startsWith(name+' 적용')\n const col=gear?colors26[rank]:tones[j],w=438\n box(x,y+3,w,168,'#92562655',16)\n box(x,y,w,168,fresh?'#10b898':owned?'#4c9388':'#c59e67',16)\n box(x+2,y+2,w-4,164,owned?'#e0f5e9':'#fffdf2',14)\n box(x+10,y+11,76,81,col,15)\n badgeItem(j,k,x+48,y+51)\n text61(name,x+100,y+23,230,22,'#392733')\n const tag=gear?grades26[rank]:j===2?(k>=4?'대응':'소모품'):(k>=4?'예고':'즉시')\n box(x+346,y+9,80,28,col,11);label(tag,x+386,y+23,16,'#fffbea')\n const desc=live&&sideNo?o.desc.replaceAll('토끼','양'):o.desc\n text61(desc,x+100,y+55,325,18,'#523c36')\n const info=gear?(owned?'장착 효과 적용 중':compare39(id,p)):j===2?(k>=4?'해당 저주 예고를 취소해요':k===3?'우리 팀 보호':'내 영웅에게 적용'):(k>=4?'8초 후 발동 · 방어 시에도 골드 소모':'상대 팀에 즉시 적용')\n text61(info,x+100,y+83,325,17,'#116858')\n if(rec){box(x+13,y+75,70,22,'#ffdb77',8);label('추천',x+48,y+86,15,'#683515')}\n stroke(x+14,y+103,x+424,y+103,'#c29d6559',1.5)\n const short=cost>p.gold&&!owned\n text61(gold61(cost),x+18,y+122,163,21,short?'#ad392b':'#754114')\n text61(owned?'보유 중':short?gold61(cost-p.gold)+' 부족':why?'구매 불가':'구매 후 '+gold61(p.gold-cost),x+18,y+149,184,16,short?'#ae3426':'#705644')\n const action=gear?'구매 · 장착':j===2?'구매 · 사용':k>=4?'저주 예고':'주문 발동'\n const disabled=!!why\n const bg=owned?'#336457':disabled?'#69636a':j===3?'#71439b':'#107b69'\n box(x+205,y+114,221,47,'#42281f',13)\n box(x+205,y+110,221,48,bg,13)\n label(why?(owned?'✓ 장착 중':why.startsWith('부족')?'골드 부족':why):action,x+315,y+134,20,'#fffbea')\n if(!disabled)zone(x+205,y+108,221,55,()=>buy(j,k))\n}\nfunction market(){\n if(bag)return inventory27()\n const j=shop,gear=j<2\n shopHead61(j,false)\n const tabs=gear?['전체','추천',...grades26]:j===2?['물약 · 정화','저주 대응']:['즉시 주문','예고 저주']\n const choices=gear?list26(j):null\n const goods=gear?choices[filter26]:items[j].map(([name,desc,cost],k)=>({id:itemId7(j,k),name,desc,cost,k}))\n const last=Math.max(1,Math.ceil(goods.length/4))\n page40=cap(page40,0,last-1)\n tabs.forEach((name,i)=>{\n  const y=214+59*i,on=gear?filter26===i:page40===i\n  box(67,y,173,52,on?'#70402c':'#ecd3a7',13)\n  if(gear){\n   gem26(87,y+26,7,i<2?'#ffbe46':lights26[i-2])\n   label(name,130,y+26,20,on?'#fff6d9':'#58331c')\n   box(181,y+10,48,32,on?'#ffe6ad':'#ffefd3',11)\n   label(choices[i].length,205,y+26,17,'#70402c')\n  }else label(name,153,y+26,20,on?'#fff6d9':'#58331c')\n  zone(67,y,173,52,()=>{if(gear){filter26=i;page40=0}else page40=i;sale=-1})\n })\n goods.slice(page40*4,page40*4+4).forEach((o,i)=>product61(j,o,252+i%2*447,214+Math.floor(i/2)*177))\n if(!gear&&page40===1){\n  box(252,391,885,168,'#f8e3bb',16)\n  label(j===3?'저주 예고 후 8초 동안 상대가 방어할 수 있어요':'예고 중인 저주에 맞는 아이템을 사용하세요',694,427,22,'#653520')\n  label('고갈의 안개 → 맑은 이슬     ·     쇠약의 인장 → 용기의 깃발',694,476,20,'#126457')\n  label(j===3?'상대가 막아도 골드는 소모돼요':'정화의 종은 두 저주를 해제하고 12초간 보호해요',694,522,18,'#694f42')\n }\n const msg=receiptEnd>t?receipt:gear?filter26===1?heroes[p.id]+' 추천 장비  ·  낮은 가격순':'낮은 가격순  ·  보유 장비에서 별빛 강화 가능':'구매 비용은 내 골드에서 차감돼요'\n box(68,573,gear?676:1064,54,receiptEnd>t?'#156851':'#f7e4ba',14)\n text61(msg,88,600,gear?634:1000,19,receiptEnd>t?'#fff9df':'#644126')\n if(gear){\n  action60(765,570,100,58,0,'‹',()=>page40=(page40+last-1)%last,30)\n  label((page40+1)+' / '+last,949,599,22,'#604129')\n  action60(1032,570,100,58,0,'›',()=>page40=(page40+1)%last,30)\n }\n}\n"+html.slice(end61)
  change58('function inventory27(){','for(let i=0;i<6;i++){\n const x=80+i%3*350', 'function inventory27(){const ids=[...p.has],j=shop,active=p.forge7>t;shopHead61(j,true);')
  html=html.replace("label(msg,403,574,","box(77,539,643,83,'#324958',15);label(msg,403,574,").replace("label('강화 불가',924,576,21,'#bad1de')","label('강화 불가',924,576,21,'#67432e')")
- html=html.replace('</title>',' · Alpha 61</title>')
+ // Alpha 62
+ const edit62=(a,b)=>{if(!html.includes(a))throw Error(a);html=html.replace(a,b)}
+ edit62('let aim=null',`let aim=null
+function inspect62(q){
+ if(!q||q.id===-28||q.moved62)return false
+ if(!q.info62&&performance.now()-q.start62>=450){
+  q.info62=true
+  clearChargeV(q)
+ }
+ return q.info62
+}
+function card62(k){
+ const s=skillV(p,k),lv=p.lv[k],left=Math.ceil(p.cd[k]-t),mp=costV(p,k)
+ const cd=[4,7,14,35][k]*(1-(p.eq7?.c||0)/100)*(p.has.has(12)?.8:1)
+ const status=!lv?(k===3&&p.l<6?'레벨 6부터 습득':'미습득'):left>0?left+'초 후 사용':mp>p.mp?'마나 부족':'Lv.'+lv
+ c.save()
+ frame60(296,224,608,218)
+ box(308,236,584,56,k===3?'#753d36':'#145554',14)
+ text61(s.name,330,264,245,27,'#ffedbd')
+ text61(scope53(s.type),581,264,145,19,'#fff6de')
+ label(status,802,264,19,'#fff6de')
+ text61(s.desc,331,326,540,23,'#47301f')
+ text61('마나 '+Number(mp.toFixed(1))+'     ·     재사용 '+Number(cd.toFixed(1))+'초',331,366,535,20,'#12635e')
+ text61(p.id===28&&!k?'끌어서 충전 후 놓으면 발사  ·  지금 놓으면 닫기':'손을 떼면 스킬을 사용하지 않고 닫혀요',331,405,540,18,'#785134')
+ c.restore()
+}
+cvs.oncontextmenu=e=>e.preventDefault()`)
+ edit62('if(!p.lv[k]||p.cd[k]>t){cast(p,k,teams[0]);return}',"const blocked62=!p.lv[k]||p.cd[k]>t;if(blocked62&&id===-28){cast(p,k,teams[0]);return}")
+ edit62('aim={k,id,x,y,sx:x,sy:y,drag:false};if(p.id===28','aim={k,id,x,y,sx:x,sy:y,drag:false,start62:performance.now(),blocked62};if(!blocked62&&p.id===28')
+ edit62('if(!q||q.k!==0||p?.id!==28)return','if(!q||q.blocked62||q.cleared62||q.k!==0||p?.id!==28)return;q.cleared62=true')
+ edit62('if(aim)preview();','if(aim&&!inspect62(aim)&&!aim.blocked62)preview();')
+ edit62('arrival29(a);show28(a);hud42()', 'arrival29(a);show28(a);hud42();if(aim?.info62)card62(aim.k)')
+ edit62('aim.drag=Math.hypot(x-aim.sx,y-aim.sy)>10','const dist62=Math.hypot(x-aim.sx,y-aim.sy);if(!inspect62(aim)&&dist62>18)aim.moved62=true;aim.drag=dist62>10')
+ edit62('if(!cancelled(q)&&shop<0)cast(p,q.k,teams[0],target(q))',"if(!q.info62&&!cancelled(q)&&shop<0&&mode==='play'&&!p.dead){if(q.blocked62){if(!p.lv[q.k]||p.cd[q.k]>t)cast(p,q.k,teams[0])}else cast(p,q.k,teams[0],target(q))}")
+ edit62('1번을 누르고 충전한 뒤 놓기','1번을 끌어 충전한 뒤 놓기')
+ html=html.replace('</title>',' · Alpha 62</title>')
  for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1])
  fs.writeFileSync(file,html)
  }
