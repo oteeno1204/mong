@@ -156,7 +156,11 @@ for(const file of ['game.cjs','Mongle-2.5D-v23.html']){
   if(html.split(from).length!==2)throw Error('Motion 51 anchor '+from)
   html=html.replace(from,()=>to)
  }
- html=html.replace('</title>',' · Alpha 51</title>')
+ for(const [before,after] of [["const kick=elapsed<0?0:poseCurve(elapsed/.21,[.16,1,.78,.36,.06,0,0])","const react52=elapsed>=0&&elapsed<.225&&m.bump>0\n const damp52=calmImpact50?.matches ? .12 : m.lock>t ? .16 : active ? .52 : 1\n const kick=react52?poseCurve(elapsed/.225,bunny?[.28,.96,1,.74,.31,.05,0]:[.35,1,.85,.58,.36,.14,0])*damp52:0\n const plant52=react52?poseCurve(elapsed/.225,[0,0,0,.14,1,.32,0])*damp52:0"],["force=kick*(bunny?12:9)/k*(m.lock>t?.22:1)","force=(kick*(bunny?10:12)-plant52*(bunny?1.5:1))/k\n const hop52=kick*(bunny?10:2.8)/k\n const pushX52=force*Math.cos(a),pushY52=force*Math.sin(a)"],["+force*.7","+hop52"],["c.save();c.translate(x+dx*.65,y+12*k+dy*.65)","if(plant52>.05&&!teams[0].clock&&!teams[0].mark33&&teams[0].m.length<115&&scale43>=1.25){\n  c.save();c.translate(x+dx,y+12*k+dy);c.globalAlpha*=plant52*.72\n  for(let side of [-1,1]){\n   const spread=9+Math.max(0,elapsed-.1)*95\n   const px=side*spread*Math.sin(a)+6*Math.cos(a),py=(-side*spread*Math.cos(a)+6*Math.sin(a))*.42\n   dot(px,py-2,2.6*plant52,'#fff0c0')\n   dot(px*.7,py*.7-4,1.7*plant52,'#ffe1ab')\n  }\n  c.restore()\n }\n c.save();c.translate(x+dx*.65+pushX52*.8,y+12*k+dy*.65+pushY52*.8)"],["x+dx+force*Math.cos(a),y+dy-lift+force*Math.sin(a)","x+dx+pushX52,y+dy-lift+pushY52"],["kick*.18*Math.cos(a)/Math.sqrt(k)","(kick*(bunny?.23:.15)-plant52*.08)*Math.cos(a)/Math.sqrt(k)"],["-.13*kick-.07*thrust/12","+((bunny?.055:-.105)*kick-.105*plant52)/Math.sqrt(k)-.07*thrust/12"]]){
+  if(html.split(before).length!==2)throw Error('Reaction 52 anchor '+before)
+  html=html.replace(before,()=>after)
+ }
+ html=html.replace('</title>',' · Alpha 52</title>')
  for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1])
  fs.writeFileSync(file,html)
  }
